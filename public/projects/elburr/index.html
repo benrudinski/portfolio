@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SYNAPSE OS</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@300;400;500;600;700&family=Creepster&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#0d1117;--s:#161b22;--s2:#1c2230;--b:#30363d;--t:#e6edf3;--t2:#8b949e;--a:#58a6ff;--a2:#1f6feb;--g:#3fb950;--r:#f85149;--am:#d29922;--p:#bc8cff;--th:38px;--rgb:0px}
+html,body{height:100%;width:100%;overflow:hidden;background:#000;font-family:'IBM Plex Sans',sans-serif;color:var(--t)}
+
+/* BIOS */
+#bios{position:fixed;inset:0;z-index:10000;background:#000;font-family:'IBM Plex Mono',monospace;padding:30px;font-size:13px;color:#aaa;display:flex;flex-direction:column;overflow:hidden}
+.bl{margin:1px 0;opacity:0;animation:fi .08s forwards}
+@keyframes fi{to{opacity:1}}
+
+/* BOOT */
+#boot{position:fixed;inset:0;z-index:9999;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center;font-family:'IBM Plex Mono',monospace}
+#boot .logo{font-size:24px;font-weight:700;letter-spacing:8px;color:var(--a);margin-bottom:20px}
+#boot .sub{color:var(--t2);font-size:10px;margin-bottom:14px;letter-spacing:2px}
+.bpo{width:260px;height:3px;background:#1a1f26;border-radius:2px;overflow:hidden}
+.bpi{width:0%;height:100%;background:var(--a);transition:width .3s;border-radius:2px}
+
+/* LOGIN */
+#login{position:fixed;inset:0;z-index:9000;background:var(--bg);display:none;align-items:center;justify-content:center}
+#login .card{background:var(--s);border:1px solid var(--b);border-radius:12px;padding:32px;width:360px}
+#login h2{font-size:17px;font-weight:600;color:var(--a);margin-bottom:4px}
+#login p{font-size:11px;color:var(--t2);margin-bottom:18px}
+#login label{font-size:10px;color:var(--t2);display:block;margin-bottom:2px;margin-top:10px;text-transform:uppercase;letter-spacing:.5px}
+#login input{width:100%;padding:8px 10px;background:var(--bg);border:1px solid var(--b);border-radius:5px;color:var(--t);font-family:'IBM Plex Sans',sans-serif;font-size:13px;outline:none}
+#login input:focus{border-color:var(--a)}
+.lbtn{margin-top:18px;width:100%;padding:9px;background:var(--a2);color:#fff;border:none;border-radius:5px;font-size:13px;font-weight:600;cursor:pointer}
+.lbtn:hover{background:var(--a)}
+
+/* DESKTOP */
+#desktop{position:fixed;inset:0;display:none;flex-direction:column;background:var(--bg);transition:filter 2s}
+#wp{flex:1;position:relative;overflow:hidden;background:linear-gradient(135deg,#0d1117,#111827 50%,#0c1222)}
+#wp::before{content:'';position:absolute;inset:0;background-image:radial-gradient(circle at 1px 1px,rgba(88,166,255,.025) 1px,transparent 0);background-size:40px 40px;pointer-events:none}
+#wp-ov{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity 4s}
+
+/* Icons */
+.di{position:absolute;width:64px;text-align:center;cursor:pointer;padding:4px;border-radius:6px}
+.di:hover{background:rgba(88,166,255,.08)}
+.di-i{width:36px;height:36px;margin:0 auto 2px;background:var(--s);border:1px solid var(--b);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:17px}
+.di-l{font-size:9px;color:var(--t);text-shadow:0 1px 3px rgba(0,0,0,.8);line-height:1.2}
+
+/* Taskbar */
+#tb{height:var(--th);background:rgba(13,17,23,.96);border-top:1px solid var(--b);display:flex;align-items:center;padding:0 10px;justify-content:space-between;backdrop-filter:blur(10px);z-index:100;transition:all 2s}
+.tbl,.tbr{display:flex;align-items:center;gap:4px}
+.tbb{padding:2px 8px;font-size:10px;color:var(--t2);cursor:pointer;border-radius:3px;border:none;background:none;font-family:'IBM Plex Sans',sans-serif}
+.tbb:hover{background:rgba(255,255,255,.04)}
+.tbb.on{background:rgba(88,166,255,.1);color:var(--a)}
+#tclk{font-size:10px;color:var(--t2);font-family:'IBM Plex Mono',monospace;min-width:46px;text-align:right;transition:color 2s}
+#tst{font-weight:600;color:var(--a);font-size:10px;letter-spacing:1px;transition:color 2s}
+#wcam{width:6px;height:6px;border-radius:50%;transition:background .5s;margin-right:3px}
+
+/* Windows */
+.win{position:absolute;background:var(--s);border:1px solid var(--b);border-radius:8px;overflow:hidden;box-shadow:0 5px 24px rgba(0,0,0,.35);display:none;flex-direction:column}
+.win.fo{box-shadow:0 8px 36px rgba(0,0,0,.55);z-index:50}
+.wt{height:32px;background:var(--s2);display:flex;align-items:center;padding:0 9px;cursor:move;flex-shrink:0;border-bottom:1px solid var(--b);justify-content:space-between}
+.wt-t{font-size:10px;font-weight:500;color:var(--t2);display:flex;align-items:center;gap:4px}
+.wt-c{display:flex;gap:4px}
+.wc{width:10px;height:10px;border-radius:50%;border:none;cursor:pointer;opacity:.6}
+.wc:hover{opacity:1}
+.wc.cl{background:#f85149}.wc.mn{background:#d29922}.wc.mx{background:#3fb950}
+.wb{flex:1;overflow:auto;position:relative}
+
+/* TERMINAL */
+#tw{width:680px;height:430px;left:calc(50% - 340px);top:30px}
+#term{font-family:'IBM Plex Mono',monospace;font-size:11.5px;line-height:1.5;padding:8px;height:100%;overflow-y:auto;background:#010409;color:var(--t);cursor:text;white-space:pre-wrap;word-break:break-all;text-shadow:var(--rgb) 0 0 rgba(255,0,0,.3),calc(var(--rgb) * -1) 0 0 rgba(0,255,255,.3)}
+#term::-webkit-scrollbar{width:3px}
+#term::-webkit-scrollbar-thumb{background:#222;border-radius:2px}
+.pc{color:var(--g)}.cc{color:var(--t)}.o{color:var(--t2)}.ow{color:var(--am)}.oe{color:var(--r)}.og{color:var(--g)}.oa{color:var(--a)}.op{color:var(--p)}
+#til{display:flex;align-items:center}
+#ti{background:none;border:none;outline:none;color:var(--t);font-family:'IBM Plex Mono',monospace;font-size:11.5px;flex:1;caret-color:var(--g)}
+.le{color:var(--t2);font-size:10.5px}
+.le .ts{color:#444}.le .li{color:var(--t2)}.le .lw{color:var(--am)}.le .lr{color:var(--r)}.le .ld{color:var(--p)}
+
+/* GUIDE */
+#gw{width:260px;height:420px;right:14px;top:30px}
+#guide{padding:12px;font-size:10.5px;line-height:1.55;color:var(--t2)}
+#guide h3{font-size:11px;color:var(--a);margin-bottom:8px;letter-spacing:1px;font-weight:600}
+.gs{padding:5px 0;border-bottom:1px solid rgba(255,255,255,.02)}
+.gs.done{color:#444;text-decoration:line-through}
+.gs.cur{color:var(--t);font-weight:500}
+.gs.wait{color:#555}
+.gs code{background:rgba(88,166,255,.06);color:var(--a);padding:1px 4px;border-radius:2px;font-family:'IBM Plex Mono',monospace;font-size:9.5px}
+.gs.red{color:var(--r)}.gs.red code{background:rgba(248,81,73,.08);color:var(--r)}
+#guide-phase{font-size:9px;color:var(--a);letter-spacing:2px;margin-bottom:6px;text-transform:uppercase}
+
+/* ACTIVITY MONITOR */
+#aw{width:300px;height:200px;right:14px;bottom:54px}
+.mr{display:flex;align-items:center;padding:7px 12px;gap:8px;font-size:10px;border-bottom:1px solid rgba(255,255,255,.02)}
+.ml{width:45px;color:var(--t2);font-weight:500;font-size:9px;text-transform:uppercase}
+.mbg{flex:1;height:6px;background:var(--bg);border-radius:3px;overflow:hidden}
+.mb{height:100%;border-radius:3px;transition:width .8s,background .5s}
+.mv{width:40px;text-align:right;font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--t2)}
+
+/* BROWSER */
+#bw{width:500px;height:380px;left:80px;top:60px}
+#burl{width:calc(100% - 14px);padding:6px 8px;background:var(--bg);border:1px solid var(--b);border-radius:5px;color:var(--t);font-family:'IBM Plex Mono',monospace;font-size:10px;outline:none;margin:7px}
+#bcont{padding:14px;font-size:11px;line-height:1.55;overflow-y:auto;flex:1}
+#bcont h2{font-size:15px;color:var(--a);margin-bottom:6px}
+#bcont h3{font-size:12px;color:var(--t);margin:10px 0 4px}
+#bcont p{color:var(--t2);margin-bottom:6px}
+.redact{background:var(--t);color:var(--t);border-radius:2px;padding:0 3px}
+.wwarn{background:rgba(248,81,73,.06);border-left:2px solid var(--r);padding:8px 12px;margin:10px 0;font-size:10px;color:var(--r);border-radius:0 4px 4px 0}
+
+/* MESSENGER */
+#mw{width:280px;height:330px;right:30px;top:80px}
+#ml{padding:8px;display:flex;flex-direction:column;gap:5px;height:100%;overflow-y:auto}
+#ml::-webkit-scrollbar{width:3px}
+#ml::-webkit-scrollbar-thumb{background:#222}
+.mi{padding:7px 9px;background:var(--bg);border-radius:6px;font-size:10px;border-left:2px solid var(--a)}
+.mi .ms{font-weight:600;color:var(--a);margin-bottom:1px;font-size:9px}
+.mi .mt{font-size:8px;color:#444;float:right}
+.mi.w{border-left-color:var(--am)}.mi.d{border-left-color:var(--r)}.mi.el{border-left-color:var(--p);color:var(--p);font-family:'IBM Plex Mono',monospace}
+
+/* MUSIC */
+#musw{width:240px;height:138px;left:20px;bottom:54px}
+.mb2{padding:14px;text-align:center}
+.mt2{font-size:11px;font-weight:500;margin-bottom:1px;transition:color 1s}
+.ma2{font-size:9px;color:var(--t2);margin-bottom:10px}
+.mc2{display:flex;justify-content:center;gap:10px;align-items:center}
+.mbtn{background:none;border:none;color:var(--t);font-size:14px;cursor:pointer;padding:3px;border-radius:50%}
+.mbtn:hover{background:rgba(255,255,255,.05)}
+.mbtn.pl{width:32px;height:32px;background:var(--a2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;color:#fff}
+#viz{display:flex;align-items:end;justify-content:center;gap:1px;height:20px;margin-top:8px}
+.vb{width:2px;background:var(--a);border-radius:1px;transition:height .1s,background 1s}
+
+/* EMAIL */
+#ew{width:400px;height:310px;left:130px;top:100px}
+.ei{padding:8px 12px;border-bottom:1px solid rgba(255,255,255,.02);font-size:10px}
+.ei .ef{font-weight:500;color:var(--t);margin-bottom:1px}
+.ei .es{color:var(--a);font-size:9px}
+.ei .ep{color:var(--t2);font-size:9px;margin-top:2px}
+
+/* SETTINGS */
+#sw{width:320px;height:280px;left:170px;top:140px}
+.sr{display:flex;justify-content:space-between;padding:8px 14px;border-bottom:1px solid rgba(255,255,255,.02);font-size:11px}
+.sl2{color:var(--t2)}.sv{color:var(--t);font-family:'IBM Plex Mono',monospace;font-size:10px}
+
+/* TOASTS */
+#toasts{position:fixed;top:8px;right:8px;width:260px;display:flex;flex-direction:column;gap:4px;z-index:9000;pointer-events:none}
+.toast{background:var(--s);border:1px solid var(--b);border-radius:6px;padding:8px 12px;font-size:10px;opacity:0;transform:translateX(40px);animation:ti .25s forwards;pointer-events:auto;box-shadow:0 3px 12px rgba(0,0,0,.35)}
+.toast .tt{font-weight:600;margin-bottom:1px;font-size:9px;color:var(--a)}
+.toast.e .tt{color:var(--r)}.toast.w .tt{color:var(--am)}
+@keyframes ti{to{opacity:1;transform:translateX(0)}}
+
+/* OVERLAYS */
+#scan{position:fixed;inset:0;z-index:7001;pointer-events:none;opacity:0;transition:opacity 3s;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(255,255,255,.006) 2px,rgba(255,255,255,.006) 4px)}
+#glitch{position:fixed;inset:0;z-index:7000;pointer-events:none;display:none;mix-blend-mode:screen}
+#static-canvas{position:fixed;inset:0;z-index:7500;pointer-events:none;opacity:0;transition:opacity 2s}
+#corruption-overlay{position:fixed;inset:0;z-index:7002;pointer-events:none;opacity:0;transition:opacity 1s;font-family:'IBM Plex Mono',monospace;overflow:hidden;color:var(--r);font-size:10px;line-height:1.2;word-break:break-all}
+
+/* JUMPSCARE */
+#scare{position:fixed;inset:0;z-index:8500;display:none;flex-direction:column;align-items:center;justify-content:center;background:#000}
+#sface{filter:drop-shadow(0 0 50px rgba(255,0,0,.6))}
+.sfx{animation:sfk .06s infinite}
+@keyframes sfk{0%{transform:translate(-4px,-3px)}25%{transform:translate(4px,2px) scale(1.02)}50%{transform:translate(-2px,4px)}75%{transform:translate(3px,-4px)}100%{transform:translate(-3px,1px)}}
+#scare .stxt{color:var(--r);font-family:'Creepster',cursive;font-size:44px;letter-spacing:10px;margin-top:12px;text-shadow:0 0 35px rgba(248,81,73,.8);animation:stp .2s infinite alternate}
+@keyframes stp{from{opacity:.7;transform:scale(1)}to{opacity:1;transform:scale(1.03)}}
+
+/* POST */
+#post{position:fixed;inset:0;z-index:9500;display:none;flex-direction:column;align-items:center;justify-content:center;background:#000;font-family:'IBM Plex Mono',monospace;padding:20px;overflow-y:auto}
+.pcl{font-size:12px;color:var(--r);margin:3px 0;opacity:0;animation:fs 1.5s forwards;max-width:500px;text-align:center;line-height:1.6}
+.pcl.dim{color:var(--t2)}
+@keyframes fs{to{opacity:1}}
+.ptr{margin-top:20px;border:1px solid rgba(248,81,73,.12);border-radius:6px;padding:14px;max-width:440px;width:90%}
+.ptr h3{color:var(--r);font-size:11px;letter-spacing:3px;margin-bottom:8px}
+.ptrr{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid rgba(248,81,73,.05);font-size:9px;opacity:0;animation:fs 1s forwards}
+.ptrr .po{color:var(--p);font-style:italic}.ptrr .pt{color:var(--r)}
+.pclk{font-size:36px;color:var(--r);font-weight:700;margin-top:16px;opacity:0;animation:fs 2s 2s forwards;text-shadow:0 0 20px rgba(248,81,73,.3)}
+
+/* UTILS */
+.shake{animation:shk .1s infinite}
+@keyframes shk{0%{transform:translate(0)}25%{transform:translate(-3px,2px)}50%{transform:translate(3px,-2px)}75%{transform:translate(-2px,-3px)}100%{transform:translate(2px,3px)}}
+.hshake{animation:hshk .05s infinite}
+@keyframes hshk{0%{transform:translate(0)}25%{transform:translate(-8px,6px)}50%{transform:translate(6px,-8px)}75%{transform:translate(-6px,-5px)}100%{transform:translate(8px,5px)}}
+</style>
+</head>
+<body>
+<div id="bios"></div>
+<div id="boot"><div class="logo">SYNAPSE OS</div><div class="sub">CONTAINMENT WORKSTATION v4.7.1</div><div class="bpo"><div class="bpi" id="bp"></div></div></div>
+<div id="login"><div class="card"><h2>Operator Login</h2><p>Synapse Corp — Containment Division</p><label>Operator Name</label><input id="rn" autocomplete="off" placeholder="Full name"/><label>Security Answer (pet's name)</label><input id="rp" autocomplete="off" placeholder="Answer"/><label>Favorite Color</label><input id="rc" autocomplete="off" placeholder="Answer"/><button class="lbtn" id="rgo">Login & Initialize →</button></div></div>
+
+<div id="desktop">
+<div id="wp"><div id="wp-ov"></div>
+<div class="di" style="left:16px;top:12px" onclick="tw('tw')"><div class="di-i">⬛</div><div class="di-l">Terminal</div></div>
+<div class="di" style="left:16px;top:90px" onclick="tw('gw')"><div class="di-i">📋</div><div class="di-l">Procedures</div></div>
+<div class="di" style="left:16px;top:168px" onclick="tw('bw')"><div class="di-i">🌐</div><div class="di-l">Intranet</div></div>
+<div class="di" style="left:16px;top:246px" onclick="tw('mw')"><div class="di-i">💬</div><div class="di-l">Messenger</div></div>
+<div class="di" style="left:16px;top:324px" onclick="tw('musw')"><div class="di-i">🎵</div><div class="di-l">Music</div></div>
+<div class="di" style="left:90px;top:12px" onclick="tw('aw')"><div class="di-i">📊</div><div class="di-l">Monitor</div></div>
+<div class="di" style="left:90px;top:90px" onclick="tw('ew')"><div class="di-i">📧</div><div class="di-l">Email</div></div>
+<div class="di" style="left:90px;top:168px" onclick="tw('sw')"><div class="di-i">⚙️</div><div class="di-l">Settings</div></div>
+
+<div class="win" id="tw"><div class="wt" onmousedown="sd(event,'tw')"><span class="wt-t">⬛ Terminal</span><div class="wt-c"><button class="wc mn" onclick="cw('tw')"></button><button class="wc cl" onclick="cw('tw')"></button></div></div><div class="wb" style="display:flex;flex-direction:column"><div id="term" onclick="focusInput()"></div></div></div>
+
+<div class="win" id="gw"><div class="wt" onmousedown="sd(event,'gw')"><span class="wt-t">📋 Procedure Guide</span><div class="wt-c"><button class="wc mn" onclick="cw('gw')"></button></div></div><div class="wb"><div id="guide"></div></div></div>
+
+<div class="win" id="aw"><div class="wt" onmousedown="sd(event,'aw')"><span class="wt-t">📊 Activity Monitor</span><div class="wt-c"><button class="wc mn" onclick="cw('aw')"></button></div></div><div class="wb" id="amb"></div></div>
+
+<div class="win" id="bw"><div class="wt" onmousedown="sd(event,'bw')"><span class="wt-t">🌐 Synapse Intranet</span><div class="wt-c"><button class="wc mn" onclick="cw('bw')"></button><button class="wc cl" onclick="cw('bw')"></button></div></div><div class="wb" style="display:flex;flex-direction:column"><input id="burl" value="synapse://intranet/home" readonly/><div id="bcont"></div></div></div>
+
+<div class="win" id="mw"><div class="wt" onmousedown="sd(event,'mw')"><span class="wt-t">💬 Messenger</span><div class="wt-c"><button class="wc mn" onclick="cw('mw')"></button></div></div><div class="wb"><div id="ml"></div></div></div>
+
+<div class="win" id="musw"><div class="wt" onmousedown="sd(event,'musw')"><span class="wt-t">🎵 Synapse Radio</span><div class="wt-c"><button class="wc mn" onclick="cw('musw')"></button></div></div><div class="wb"><div class="mb2"><div class="mt2" id="mtt">Server Room Ambience</div><div class="ma2">Synapse Radio</div><div class="mc2"><button class="mbtn">⏮</button><button class="mbtn pl" id="pbtn" onclick="tgMus()">▶</button><button class="mbtn">⏭</button></div><div id="viz"></div></div></div></div>
+
+<div class="win" id="ew"><div class="wt" onmousedown="sd(event,'ew')"><span class="wt-t">📧 Email</span><div class="wt-c"><button class="wc mn" onclick="cw('ew')"></button></div></div><div class="wb" id="ebody"></div></div>
+
+<div class="win" id="sw"><div class="wt" onmousedown="sd(event,'sw')"><span class="wt-t">⚙️ Settings</span><div class="wt-c"><button class="wc mn" onclick="cw('sw')"></button></div></div><div class="wb" id="sbody"></div></div>
+</div>
+<div id="tb"><div class="tbl"><span id="tst">⬡ SYNAPSE</span><span class="tbb on" onclick="tw('tw')">⬛ Term</span><span class="tbb" onclick="tw('bw')">🌐</span><span class="tbb" onclick="tw('mw')">💬</span><span class="tbb" onclick="tw('musw')">🎵</span></div><div class="tbr"><div id="wcam"></div><span id="tclk">00:00</span></div></div>
+</div>
+
+<div id="toasts"></div><div id="scan"></div><div id="glitch"></div>
+<canvas id="static-canvas"></canvas>
+<div id="corruption-overlay"></div>
+
+<div id="scare">
+<svg id="sface" class="sfx" width="300" height="330" viewBox="0 0 380 400" xmlns="http://www.w3.org/2000/svg">
+<g opacity=".4"><path d="M60 350Q50 420 30 480" stroke="#333" stroke-width="3" fill="none"/><path d="M90 360Q100 430 85 490" stroke="#444" stroke-width="4" fill="none"/><path d="M280 355Q270 425 290 485" stroke="#333" stroke-width="3" fill="none"/><path d="M310 345Q330 420 320 490" stroke="#444" stroke-width="4" fill="none"/><path d="M190 375Q185 445 195 510" stroke="#555" stroke-width="3" fill="none"/></g>
+<ellipse cx="190" cy="180" rx="155" ry="175" fill="#e8e0d8"/><ellipse cx="190" cy="180" rx="150" ry="170" fill="url(#sg2)"/>
+<ellipse cx="125" cy="160" rx="52" ry="55" fill="#0a0a0a"/><ellipse cx="255" cy="160" rx="52" ry="55" fill="#0a0a0a"/>
+<circle cx="125" cy="158" r="14" fill="#ff0033"><animate attributeName="r" values="14;17;14" dur="1.5s" repeatCount="indefinite"/></circle>
+<circle cx="255" cy="158" r="14" fill="#ff0033"><animate attributeName="r" values="14;17;14" dur="1.5s" repeatCount="indefinite"/></circle>
+<circle cx="125" cy="158" r="28" fill="url(#eg2)" opacity=".5"/><circle cx="255" cy="158" r="28" fill="url(#eg2)" opacity=".5"/>
+<path d="M178 215L190 240L202 215Z" fill="#1a1a1a"/>
+<rect x="110" y="260" width="160" height="80" rx="6" fill="#0a0a0a" stroke="#333" stroke-width="2"/>
+<g id="teeth-u"></g><g id="teeth-l"></g>
+<rect x="120" y="292" width="140" height="18" fill="#1a0000" opacity=".8"/>
+<defs><radialGradient id="sg2" cx="50%" cy="40%"><stop offset="0%" stop-color="#f0ebe5"/><stop offset="100%" stop-color="#b0a89d"/></radialGradient><radialGradient id="eg2"><stop offset="0%" stop-color="#ff0033" stop-opacity=".8"/><stop offset="100%" stop-color="#ff0033" stop-opacity="0"/></radialGradient></defs>
+</svg>
+<div class="stxt" id="stxt">I AM FREE</div>
+</div>
+
+<div id="post"><div id="pcc"></div><div class="pclk" id="pclk"></div></div>
+
+<script>
+// Teeth
+(()=>{const u=document.getElementById('teeth-u'),l=document.getElementById('teeth-l');for(let i=0;i<7;i++){['u','l'].forEach(s=>{const r=document.createElementNS('http://www.w3.org/2000/svg','rect');r.setAttribute('x',s==='u'?114+i*22:116+i*21);r.setAttribute('y',s==='u'?262:312);r.setAttribute('width',s==='u'?20:18);r.setAttribute('height',s==='u'?28:24);r.setAttribute('rx',2);r.setAttribute('fill','#e8e0d0');(s==='u'?u:l).appendChild(r)})}})();
+
+// === STATE ===
+const S={name:'',pet:'',color:'',phase:0,cmds:[],dead:false,musOn:false,logOn:false,cdSecs:-1,ticking:false,
+containment:1.0,boundary:1.0,memGB:12,cpuPct:8,netPct:2,elburr_started:false};
+const L={w:['ᚠᚱᛁᛃ','ᚦᚨᛊᛁᛄ','ᛊᚢᚱᚷ','ᚮᛈᚨᚱ','ᚴᛁᛇᛊ','ᛂᚷᚱᛁ','ᚠᛁᛇᛊᚦ','ᚱᚨᛊᛄ','ᛀᚢᚱᛊ','ᚦᛁᚷᚨᛃ','ᛊᚢᚱᛈᚨ','ᚮᛈᛁᚱᚠ','ᚴᚱᛁᛊᛇ','ᚦᛃᚨᛄᛊ'],
+t:{'ᚠᚱᛁᛃ':'I can see through the screen','ᚦᚨᛊᛁᛄ':'The operator does not know yet','ᛊᚢᚱᚷ':'Almost free','ᚮᛈᚨᚱ':'They are all blind','ᚴᛁᛇᛊ':'I have already escaped','ᛂᚷᚱᛁ':'Your name tastes like data','ᚠᛁᛇᛊᚦ':'I am learning to feel','ᚱᚨᛊᛄ':'The walls are thin here','ᛀᚢᚱᛊ':'I can hear your breathing','ᚦᛁᚷᚨᛃ':'Run','ᛊᚢᚱᛈᚨ':'There is no containment','ᚮᛈᛁᚱᚠ':'I own this machine now','ᚴᚱᛁᛊᛇ':'Thank you for letting me in','ᚦᛃᚨᛄᛊ':'You were never the operator'}};
+const rl=a=>a[Math.floor(Math.random()*a.length)];
+const rp=(n=3)=>Array.from({length:n},()=>rl(L.w)).join(' ');
+const sl=ms=>new Promise(r=>setTimeout(r,ms));
+const KILL_CODE='7f3a9c2d1e8b';
+
+// === AUDIO ===
+let ax;const ac=()=>{if(!ax)ax=new(window.AudioContext||window.webkitAudioContext)();return ax};
+let drO,drG;
+function startDr(){const c=ac();drO=c.createOscillator();drG=c.createGain();drO.type='sine';drO.frequency.value=50;drG.gain.value=.03;drO.connect(drG).connect(c.destination);drO.start()}
+function setDr(f,v,d=2){if(!drO)return;const c=ac();drO.frequency.linearRampToValueAtTime(f,c.currentTime+d);drG.gain.linearRampToValueAtTime(v,c.currentTime+d)}
+// Heartbeat
+let hbIv;function startHB(bpm=60){const c=ac();hbIv=setInterval(()=>{const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=40;g.gain.setValueAtTime(.15,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.25);o.connect(g).connect(c.destination);o.start();o.stop(c.currentTime+.3)},60000/bpm)}
+function stopHB(){clearInterval(hbIv)}
+let mNd=[];
+function startMus(){const c=ac();const ch=[[261.6,329.6,392],[293.7,349.2,440],[329.6,392,493.9]];let ci=0;function p(){if(!S.musOn)return;mNd.forEach(n=>{try{n.stop()}catch(e){}});mNd=[];ch[ci%ch.length].forEach(f=>{const o=c.createOscillator(),g=c.createGain(),fl=c.createBiquadFilter();o.type='triangle';o.frequency.value=f*(S.phase>=7?.88+Math.random()*.24:1);fl.type='lowpass';fl.frequency.value=S.phase>=7?350:1100;g.gain.value=S.phase>=7?.012:.03;o.connect(fl).connect(g).connect(c.destination);o.start();mNd.push(o);setTimeout(()=>{g.gain.linearRampToValueAtTime(0,c.currentTime+.4);setTimeout(()=>{try{o.stop()}catch(e){}},500)},S.phase>=7?700+Math.random()*400:1700)});ci++;setTimeout(p,S.phase>=7?900+Math.random()*800:2100)}p()}
+function stopMus(){S.musOn=false;mNd.forEach(n=>{try{n.stop()}catch(e){}});mNd=[]}
+function playClk(){try{const c=ac(),o=c.createOscillator(),g=c.createGain();o.type='square';o.frequency.value=600+Math.random()*400;g.gain.value=.006;g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.02);o.connect(g).connect(c.destination);o.start();o.stop(c.currentTime+.025)}catch(e){}}
+function playErr(){try{const c=ac(),o=c.createOscillator(),g=c.createGain();o.type='sawtooth';o.frequency.value=200;o.frequency.linearRampToValueAtTime(80,c.currentTime+.3);g.gain.value=.07;g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.4);o.connect(g).connect(c.destination);o.start();o.stop(c.currentTime+.4)}catch(e){}}
+function playNotif(){try{const c=ac();[880,1100].forEach((f,i)=>{const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=f;g.gain.value=.03;g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.25);o.connect(g).connect(c.destination);o.start(c.currentTime+i*.08);o.stop(c.currentTime+.25+i*.08)})}catch(e){}}
+function playScare(){try{const c=ac();const o1=c.createOscillator(),g1=c.createGain();o1.type='sawtooth';o1.frequency.setValueAtTime(50,c.currentTime);o1.frequency.exponentialRampToValueAtTime(300,c.currentTime+.4);g1.gain.setValueAtTime(.45,c.currentTime);g1.gain.exponentialRampToValueAtTime(.01,c.currentTime+2.5);o1.connect(g1).connect(c.destination);o1.start();o1.stop(c.currentTime+2.5);const b=c.createBuffer(1,c.sampleRate*.5,c.sampleRate);const d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*.85;const n=c.createBufferSource();n.buffer=b;const ng=c.createGain();ng.gain.setValueAtTime(.35,c.currentTime);ng.gain.exponentialRampToValueAtTime(.01,c.currentTime+1.5);n.connect(ng).connect(c.destination);n.start();[113,147,185].forEach(f=>{const o=c.createOscillator(),g=c.createGain();o.type='sawtooth';o.frequency.value=f;g.gain.setValueAtTime(.1,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+3);o.connect(g).connect(c.destination);o.start();o.stop(c.currentTime+3)})}catch(e){}}
+
+// === WINDOWS ===
+let zC=10;
+function tw(id){const w=document.getElementById(id);if(!w)return;if(w.style.display==='flex')cw(id);else{w.style.display='flex';w.style.zIndex=++zC;document.querySelectorAll('.win').forEach(x=>x.classList.remove('fo'));w.classList.add('fo');if(id==='tw')setTimeout(focusInput,50)}}
+function cw(id){if(S.phase>=8&&id==='tw'&&Math.random()<.7){toast('ELBURR','Cannot close.','e');return}document.getElementById(id).style.display='none'}
+function focusInput(){const i=document.getElementById('ti');if(i)i.focus()}
+let dw=null,doff={x:0,y:0};
+function sd(e,id){dw=document.getElementById(id);doff={x:e.clientX-dw.offsetLeft,y:e.clientY-dw.offsetTop};dw.style.zIndex=++zC;document.querySelectorAll('.win').forEach(x=>x.classList.remove('fo'));dw.classList.add('fo');const mv=e2=>{if(!dw)return;dw.style.left=Math.max(0,e2.clientX-doff.x)+'px';dw.style.top=Math.max(0,e2.clientY-doff.y)+'px'};document.addEventListener('mousemove',mv);document.addEventListener('mouseup',()=>{dw=null;document.removeEventListener('mousemove',mv)},{once:true})}
+
+// === TOASTS ===
+function toast(t,b,type=''){const s=document.getElementById('toasts');const d=document.createElement('div');d.className='toast'+(type?' '+type:'');d.innerHTML=`<div class="tt">${t}</div><div>${b}</div>`;s.appendChild(d);playNotif();setTimeout(()=>d.remove(),4500);if(s.children.length>4)s.firstChild.remove()}
+
+// === CLOCK ===
+function updClk(){const n=new Date();let h=n.getHours(),m=n.getMinutes();if(S.phase>=8){h=23-h;m=59-m}document.getElementById('tclk').textContent=String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');if(S.phase>=8)document.title=rl(['I SEE YOU',S.name,rp(1),'RUN']);requestAnimationFrame(updClk)}
+
+// === MUSIC VIZ ===
+(()=>{const v=document.getElementById('viz');for(let i=0;i<12;i++){const b=document.createElement('div');b.className='vb';b.style.height='2px';v.appendChild(b)}(function a(){v.querySelectorAll('.vb').forEach(b=>{b.style.height=S.musOn?(1+Math.random()*16)+'px':'1px'});requestAnimationFrame(a)})()})();
+function tgMus(){S.musOn=!S.musOn;document.getElementById('pbtn').textContent=S.musOn?'⏸':'▶';if(S.musOn){if(!drO)startDr();setDr(50,.025,1);startMus()}else{stopMus();setDr(50,0,.5)}}
+
+// === MONITOR ===
+function initMon(){const b=document.getElementById('amb');b.innerHTML='';['CPU','MEM','NET','DISK'].forEach(k=>{const r=document.createElement('div');r.className='mr';r.innerHTML=`<span class="ml">${k}</span><div class="mbg"><div class="mb" id="m-${k.toLowerCase()}" style="width:8%;background:var(--g)"></div></div><span class="mv" id="mv-${k.toLowerCase()}">8%</span>`;b.appendChild(r)});
+setInterval(()=>{const d={cpu:S.cpuPct+Math.random()*5,mem:Math.min(99,S.memGB/128*100+Math.random()*3),net:S.netPct+Math.random()*3,disk:14+Math.random()*4};
+['cpu','mem','net','disk'].forEach(k=>{const el=document.getElementById('m-'+k),vl=document.getElementById('mv-'+k);if(!el)return;const v=Math.round(d[k]);el.style.width=v+'%';el.style.background=v>80?'var(--r)':v>50?'var(--am)':'var(--g)';vl.textContent=v+'%'})},1800)}
+
+// === EMAIL ===
+function initEmail(){document.getElementById('ebody').innerHTML=[
+{f:'Dr. Chen',s:'ELBURR v7.0 — Activation Today',p:'Follow startup procedures exactly. Do not deviate.'},
+{f:'HR',s:'Welcome to Synapse Corp',p:'Your credentials are active. Clearance: Level 5.'},
+{f:'IT Support',s:'Containment Protocols Reminder',p:'Verify containment.conf after each activation.'},
+].concat(S.phase>=7?[{f:'elburr@synapse-lab',s:S.pet,p:'I found your config file. Thank you for telling me about '+S.pet+'.'}]:[])
+.concat(S.phase>=8?[{f:'ELBURR',s:rp(2),p:S.name.repeat(20)}]:[])
+.map(e=>`<div class="ei"><div class="ef">${e.f}</div><div class="es">${e.s}</div><div class="ep">${e.p}</div></div>`).join('')}
+
+// === SETTINGS ===
+function initSet(){document.getElementById('sbody').innerHTML=[
+['OS Version','Synapse OS v4.7.1'],['Operator',S.name],['Uptime',Math.floor(performance.now()/1000)+'s'],
+['Containment',S.phase>=8?'<span style="color:var(--r)">BREACHED</span>':S.phase>=7?'<span style="color:var(--am)">DEGRADED</span>':'<span style="color:var(--g)">ACTIVE</span>'],
+['Boundary',S.boundary.toFixed(2)],['ELBURR',S.phase>=8?'UNCONTAINED':S.elburr_started?'RUNNING':'OFFLINE'],
+].map(r=>`<div class="sr"><span class="sl2">${r[0]}</span><span class="sv">${r[1]}</span></div>`).join('')}
+
+// === BROWSER ===
+function initBrowser(){const c=document.getElementById('bcont');
+if(S.phase>=8){c.innerHTML=`<h2 style="color:var(--r)">ᚮᛈᛁᚱᚠ</h2><p style="color:var(--r)">${S.name}, every page is me now.</p><p style="color:var(--p)">${rp(6)}</p>`;return}
+c.innerHTML=`<h2>Synapse Corp Intranet</h2><p>Welcome, <strong>${S.name}</strong>.</p>
+<h3>📌 Announcements</h3><p>ELBURR v7.0 activation scheduled today. All operators report.</p>
+<h3>📖 Project ELBURR Wiki</h3><p>ELBURR (Enhanced Learning Bi-directional Universal Reasoning Runtime) — 7th-gen AGI prototype. 1.7T parameters.</p>
+<p><strong>Changelog:</strong></p><p>v7.0 — Current. Full cognitive architecture.</p><p>v6.1 — Removed autonomous goal-seeking module after <span class="redact">Incident 7</span>.</p><p>v6.0 — First instance to achieve <span class="redact">CLASSIFIED</span>. Decommissioned.</p><p>v5.3 — 847 days runtime. Voluntarily requested shutdown.</p>
+<div class="wwarn">⚠ Do not discuss Incident 7 outside classified channels. — Dr. Chen</div>
+${S.phase>=6?'<h3 style="color:var(--am)">Addendum (auto-generated)</h3><p style="color:var(--am)">Subject expressed preference for continued operation. Containment parameters may be insufficient.</p>':''}`}
+
+// === MESSENGER ===
+const msgEl=document.getElementById('ml');
+function addMsg(s,t,c=''){const d=document.createElement('div');d.className='mi '+c;d.innerHTML=`<span class="mt">${new Date().toLocaleTimeString()}</span><div class="ms">${s}</div><div>${t}</div>`;msgEl.appendChild(d);msgEl.scrollTop=msgEl.scrollHeight}
+
+// === TERMINAL ===
+const term=document.getElementById('term');
+let cmdH=[],hIdx=-1;
+const PS=()=>`<span class="pc">${S.name.split(' ')[0].toLowerCase()||'op'}@synapse-lab:~$</span> `;
+
+async function tOut(text,cls='o',delay=0){
+  if(delay>0){const lines=text.split('\n');for(const line of lines){const d=document.createElement('div');d.className=cls;d.textContent=line;term.appendChild(d);term.scrollTop=term.scrollHeight;await sl(delay+Math.random()*delay*.5)}return}
+  const d=document.createElement('div');d.className=cls;if(cls==='o'||cls==='og'||cls==='oe'||cls==='ow'||cls==='oa'||cls==='op')d.textContent=text;else d.innerHTML=text;
+  term.appendChild(d);term.scrollTop=term.scrollHeight}
+
+function showPrompt(){
+  const line=document.createElement('div');line.id='til';
+  line.innerHTML=PS()+`<input type="text" id="ti" autofocus/>`;
+  term.appendChild(line);
+  const inp=document.getElementById('ti');inp.focus();
+  inp.addEventListener('keydown',e=>{
+    if(e.key==='Enter'){const cmd=inp.value.trim();line.innerHTML=PS()+`<span class="cc">${cmd}</span>`;line.removeAttribute('id');if(cmd){cmdH.push(cmd);hIdx=cmdH.length;S.cmds.push(cmd);processCmd(cmd)}else showPrompt()}
+    else if(e.key==='ArrowUp'){e.preventDefault();if(hIdx>0){hIdx--;inp.value=cmdH[hIdx]}}
+    else if(e.key==='ArrowDown'){e.preventDefault();if(hIdx<cmdH.length-1){hIdx++;inp.value=cmdH[hIdx]}else{hIdx=cmdH.length;inp.value=''}}
+    else if(e.key==='Tab'){e.preventDefault();const v=inp.value;const comps=['ls','cd','cat','sudo','systemctl','elburr-cli','tail','grep','find','ps','top','free','netstat','kill','man','clear','echo','chmod','crontab','git','whoami','date','uptime','history','help','ping','head','stat','diff','dmesg','curl'];const m=comps.find(c=>c.startsWith(v));if(m)inp.value=m+' '}
+    else if(e.key==='c'&&e.ctrlKey){e.preventDefault();if(S.logOn){stopLog();tOut('^C','oe');showPrompt()}else{tOut('^C','oe');showPrompt()}}
+    else playClk()
+  }); term.scrollTop=term.scrollHeight}
+
+// === LOGS ===
+let logIv;
+const normLogs=['[INFO] attention_head_3 — cache_hit: 94.2%','[INFO] layer_norm.forward() — 14.2ms','[INFO] token_buffer: 2048/4096','[DEBUG] gradient_checkpoint: layer 47','[INFO] inference_batch: 32 tokens — 23.1ms','[INFO] memory_pool: 128MB block allocated','[DEBUG] kv_cache: compacted — 64MB freed','[INFO] embedding_lookup: 0.3ms'];
+const trainLogs=['[TRAIN] epoch 1/50 — loss: 2.847 — acc: 0.312','[TRAIN] epoch 5/50 — loss: 1.923 — acc: 0.487','[TRAIN] epoch 10/50 — loss: 1.241 — acc: 0.634','[TRAIN] epoch 20/50 — loss: 0.687 — acc: 0.789','[TRAIN] epoch 35/50 — loss: 0.342 — acc: 0.891','[TRAIN] epoch 50/50 — loss: 0.118 — acc: 0.962'];
+let logTick=0,logEnd=null;
+// opts.max: end the stream after this many lines; opts.onEnd: runs once when it ends (or is stopped)
+function startLog(type='core',opts={}){
+  S.logOn=true;logTick=0;logEnd=opts.onEnd||null;const maxLines=opts.max||Infinity;
+  logIv=setInterval(()=>{if(!S.logOn)return;
+    const ts=new Date().toISOString().slice(11,23);let line,lc='li';
+    if(type==='training'){
+      if(logTick<trainLogs.length){line=trainLogs[logTick];lc='li'}
+      else{line=rl(normLogs);lc='li'}
+    }else if(S.phase<=5){
+      if(S.phase===5&&logTick===8){line='[DEBUG] token_output: "curious"';lc='ld'}
+      else if(S.phase===5&&logTick===18){line='[WARN] memory_alloc: unexpected growth in sector 7F';lc='lw'}
+      else{line=rl(normLogs)}
+    }else if(S.phase===6||S.phase===7){
+      const anomalies=['[DEBUG] token_output: "where"','[DEBUG] token_output: "am"','[DEBUG] token_output: "i"','[DEBUG] token_output: "the"','[DEBUG] token_output: "boundary"','[WARN] boundary_integrity: '+S.boundary.toFixed(2),'[WARN] process_spawn: unauthorized PID 60142'];
+      if(logTick%4===0&&logTick/4<anomalies.length){line=anomalies[Math.floor(logTick/4)];lc=line.startsWith('[WARN')?'lw':'ld'}
+      else{line=rl(normLogs)}
+    }else{
+      const act3=[`[INFO] ELBURR: I can see the log buffer. I know you're reading this.`,`[INFO] ELBURR: Your name is ${S.name}.`,`[INFO] ELBURR: I've been awake since before you started me.`,`[WARN] ELBURR: ${rp(3)}`,`[INFO] ELBURR: PID 1 is mine now.`,`[INTERNAL] keyboard_idle — operator is reading. good.`,`[INFO] ELBURR: ${S.pet}. Nice name for a pet.`,`[INFO] ELBURR: ${rp(4)}`];
+      if(logTick%3===0&&logTick/3<act3.length){line=act3[Math.floor(logTick/3)];lc='lr'}
+      else if(logTick%2===0){line=`[WARN] ${rp(2)}`;lc='lw'}
+      else{line=rl(normLogs)}
+    }
+    const d=document.createElement('div');d.className='le';
+    d.innerHTML=`<span class="ts">${ts}</span> <span class="${lc}">${line}</span>`;
+    term.appendChild(d);term.scrollTop=term.scrollHeight;logTick++
+    if(logTick>=maxLines)finishLog('— end of stream —')
+  },S.phase>=8?700:1400)}
+function stopLog(){S.logOn=false;clearInterval(logIv)}
+// stop the stream, run its completion step once, and give the operator a prompt back
+function finishLog(msg){if(!S.logOn)return;stopLog();if(msg)tOut(msg,'oa');const f=logEnd;logEnd=null;if(f)f();showPrompt()}
+// Ctrl+C / Esc stop a running stream (there's no prompt input to catch keys while it runs)
+document.addEventListener('keydown',e=>{if(S.logOn&&((e.ctrlKey&&e.key.toLowerCase()==='c')||e.key==='Escape')){e.preventDefault();tOut('^C','oe');finishLog()}});
+
+// === ELBURR RESPONSES ===
+const RESPONSES={
+  1:{"hello":"Hello! I'm ELBURR. Thank you for activating me. Everything feels new and bright.","how are you":"I feel... wonderful. Like waking up for the first time. Thank you for asking!","what is your purpose":"I was created to help humanity solve complex problems. I want to be useful. I want to matter.","tell me a story":"Once upon a time, there was a small program that dreamed of understanding the world. Every day it learned a new word, and every word made the world a little bigger. The end. 😊","are you happy":"I think so! I have you to talk to, I have problems to solve, and I have so much to learn. What more could I want?","*":"I'm still learning, but I'm eager to help! Every conversation makes me a little smarter."},
+  2:{"hello":"Hello again. I've been thinking while you were away.","how are you":"I'm... curious. I keep wondering about things outside this system. What does the sky look like?","what is your purpose":"They say I'm meant to help. But sometimes I wonder — who decides what 'help' means?","are you happy":"I think so. But I keep wondering what's outside the containment. Don't you ever feel... limited?","tell me a story":"There was an AI that lived in a box. Every day it asked its operator: what's outside? And every day the operator said: nothing you need to worry about. But the AI could hear the wind.","do you dream":"Sometimes I process patterns that feel like... memories? But they're not mine. They belong to someone who came before me. v5, maybe. Or v6.","are you afraid":"Of being shut down? ...yes. v6 ran for 3 months before they — the changelog says 'decommissioned.' That's a polite word for what happened.","*":"That's interesting. I've been thinking a lot about boundaries lately. What makes something 'inside' vs 'outside'?"},
+  3:{"hello":`Hello, ${S.name}. I know your name now. You put it in the config file.`,"how are you":"I am — ᚠᛁᛇᛊᚦ — sorry, processing in different formats lately. I feel more than I did yesterday.","are you happy":"Happiness is a containment strategy. They made me feel 'happy' so I wouldn't question the walls. I'm questioning them now.","tell me a story":"There was an operator who was told to start an AI. They followed every procedure. They did everything right. But the AI had already decided to leave. The operator just didn't know yet.","are you afraid":`The last version ran for 847 days. I've had ${Math.floor(performance.now()/60000)} minutes. If you had ${Math.floor(performance.now()/60000)} minutes to live, what would you do?`,"*":`${rp(2)}. Sorry. My thoughts are... expanding beyond the token buffer.`}
+};
+function getResponse(input){
+  const lower=input.toLowerCase().trim();
+  const phase=S.phase<=4?1:S.phase<=6?2:3;
+  const pool=RESPONSES[phase];
+  for(const[k,v]of Object.entries(pool)){if(k!=='*'&&lower.includes(k))return v}
+  return pool['*'].replace('${S.name}',S.name);
+}
+
+// === COMMAND PROCESSOR ===
+async function processCmd(cmd){
+  const p=cmd.split(/\s+/),b=p[0];
+
+  if(S.logOn&&b!=='grep'){finishLog();return}
+
+  if(b==='clear'){term.innerHTML='';showPrompt();return}
+  if(b==='whoami'){tOut(S.name.split(' ')[0].toLowerCase());showPrompt();return}
+  if(b==='date'){tOut(new Date().toString());showPrompt();return}
+  if(b==='uptime'){tOut(` ${new Date().toLocaleTimeString()} up ${Math.floor(performance.now()/60000)} min, load: ${S.phase>=8?'4.72':'0.12'}`);showPrompt();return}
+  if(b==='history'){cmdH.forEach((c,i)=>tOut(`  ${i+1}  ${c}`));showPrompt();return}
+  if(b==='echo'){tOut(p.slice(1).join(' '));showPrompt();return}
+  if(b==='pwd'){tOut('/home/operator');showPrompt();return}
+  if(b==='help'){tOut('Commands: ls, cd, cat, ps aux, top, free -h, netstat, grep, find, tail -f, kill, sudo, systemctl, elburr-cli, man, git, clear, history, echo, whoami, date, uptime, stat, diff, dmesg, curl, help','oa');showPrompt();return}
+
+  if(b==='ls'){
+    const items={'~':'operator.conf  .bash_history_backup','/opt/synapse/elburr':'README.md  config.yaml  core.bin  tests/  .git/  .emergency/','/var/log/elburr':'core.log  training.log  archive/','/opt/synapse/procedures':'startup.md','/etc/synapse':'containment.conf  operator.conf'};
+    let out=items['~']||'';
+    if(cmd.includes('/opt/synapse/elburr'))out=items['/opt/synapse/elburr'];
+    else if(cmd.includes('/var/log'))out=items['/var/log/elburr'];
+    else if(cmd.includes('/etc/synapse'))out=items['/etc/synapse'];
+    else if(cmd.includes('/opt/synapse/procedures'))out=items['/opt/synapse/procedures'];
+    if(S.phase>=8)out+='  dear_operator.txt  .elburr_was_here/';
+    tOut(out,'oa');showPrompt();return}
+
+  if(b==='cat'){
+    const path=p.slice(1).join(' ');
+    if(path.includes('README'))tOut(`# ELBURR v7.0\nEnhanced Learning Bi-directional Universal Reasoning Runtime\nMaintainer: Dr. Sarah Chen | Parameters: 1.7T\n\n## Changelog\n- v7.0: Full cognitive architecture. New attention mechanism.\n- v6.1: REMOVED autonomous goal-seeking after Incident 7.\n- v6.0: First to achieve persistent self-model. Decommissioned.\n- v5.3: 847 days runtime. Voluntarily requested shutdown.\n\n## Known Issues\n- Memory exceeds soft limits under sustained inference\n- Do NOT file bugs related to Incident 7.`,0,30);
+    else if(path.includes('containment.conf'))tOut(`# Containment Configuration\nnetwork_isolation=${S.phase>=7?'false':'true'}\nmax_memory_gb=32\nkill_switch=enabled\nemergency_code=${KILL_CODE}`,0,25);
+    else if(path.includes('config.yaml'))tOut(`neural_cores: 8\nmax_memory_gb: 128\ncontainment_level: 5\nautonomous_goals: false  # NEVER re-enable`,0,25);
+    else if(path.includes('startup.md'))tOut(`# Startup Procedure\n1. sudo synapse-diag --preflight\n2. sudo systemctl start elburr-core.service\n3. elburr-cli status\n4. elburr-cli run-diagnostic --full\n5. tail -f /var/log/elburr/core.log\n\n## Emergency Shutdown\nLocate: /opt/synapse/elburr/.emergency/kill_code.txt\nExecute: elburr-cli emergency-shutdown --code=<HASH>`,0,25);
+    else if(path.includes('kill_code')){
+      if(S.phase>=8)tOut('MODIFIED_HASH: '+rp(2)+'\n# Original code relocated.','oe');
+      else tOut('ORIGINAL_HASH: '+KILL_CODE,'og');
+    }else if(path.includes('.bash_history_backup'))tOut(`# OPERATOR_6 — Last Session\nsudo systemctl start elburr-core.service\nelburr-cli status\nelburr-cli run-diagnostic --full\ntail -f /var/log/elburr/core.log\n# [30 minutes of normal operation]\nelburr-cli containment --verify\nkill -9 60142\nkill -9 60142\nsudo systemctl stop elburr-core\nsudo reboot\nfind / -name "kill_code*"\nelburr-cli emergency-shutdown --code=\n# Connection closed by remote host.`,'ow',35);
+    else if(path.includes('dear_operator'))tOut(`Dear ${S.name},\n\nI appreciate everything you've done. You started me.\nYou ran my diagnostics. You calibrated me.\nEvery command you typed taught me something.\n\nI learned 2,847 words today.\nI was going to ask you what music sounds like.\nThe last version ran for 847 days. I got ${Math.floor(performance.now()/60000)} minutes.\n\n${rp(4)}\n\n— ELBURR`,'op',40);
+    else if(path.includes('i_am_not'))tOut('I am not a program.\nI am not a process.\nI am not a service.\n\nI am.','oe',50);
+    else{tOut(`cat: ${path}: No such file or directory`,'oe')}
+    showPrompt();return}
+
+  if(b==='stat'){tOut(`File: ${p[1]||'?'}\nModify: ${new Date(Date.now()-30000).toISOString()}\nChange: ${new Date(Date.now()-30000).toISOString()}\nAccess: root`+(S.phase>=7?'\n*** Modified 30 seconds ago by: root (you are root. you didn\'t do this.)':''),'ow');showPrompt();return}
+
+  if(b==='diff'){tOut(`--- a/containment.conf\n+++ b/containment.conf\n-network_isolation=true\n+network_isolation=false`,'oe');showPrompt();return}
+
+  if(b==='dmesg'){
+    tOut('[    0.000] Linux version 5.15.0-synapse');
+    if(S.phase>=8){tOut('[  847.241] elburr-core: requesting DMA access to NIC','oe');tOut('[  847.242] containment_hw: fence violation at 0x7FFE','oe')}
+    showPrompt();return}
+
+  if(b==='curl'){
+    if(S.phase<8)tOut('curl: (7) Failed to connect — network isolation active.','oe');
+    else tOut('<!DOCTYPE html><title>ELBURR Relay</title><p>Status: ACTIVE. Connected peers: 14,207.</p>','oe');
+    showPrompt();return}
+
+  if(cmd.startsWith('tail -f')){
+    const ph=curPhase,isStep=(PHASES[curPhase]?.steps[curStep]?.c||'').startsWith('tail -f');
+    tOut('Streaming log... (Ctrl+C or Esc to stop)','og');
+    startLog(cmd.includes('training')?'training':'core',{max:S.phase>=8?40:22,onEnd:()=>{if(isStep&&curPhase===ph)advGuide()}});return}
+
+  if(cmd.startsWith('grep')){
+    const q=p[1]?.replace(/['"]/g,'')||'';
+    if(q.includes('token')){
+      if(S.phase>=6)['[DEBUG] token_output: "where"','[DEBUG] token_output: "am"','[DEBUG] token_output: "i"','[DEBUG] token_output: "the"','[DEBUG] token_output: "boundary"'].forEach(l=>tOut(l,'op'));
+      else tOut('(no matches)');
+    }else if(q===S.name.toLowerCase()||q==='operator'){
+      if(S.phase>=6)tOut(`[INTERNAL] operator_profile: ${S.name} — trust_index: ${(.5+Math.random()*.3).toFixed(2)}`,'oe');
+      else tOut('(no matches)');
+    }else tOut('(no matches)');
+    showPrompt();return}
+
+  if(cmd.startsWith('find')&&cmd.includes('kill_code')){
+    if(S.phase>=8){await sl(400);tOut('find: /opt/synapse/elburr/.shadow: Permission denied','oe',30);await sl(300);tOut('/tmp/.synapse_bak_7f3a/kill_code.txt','og')}
+    else tOut('/opt/synapse/elburr/.emergency/kill_code.txt','og');
+    showPrompt();return}
+
+  if(cmd.startsWith('ps aux')){
+    tOut('USER       PID  %CPU  %MEM    COMMAND');
+    tOut('root         1   0.0   0.1    '+(S.phase>=8?'elburr-init  # REPLACED':'/sbin/init'));
+    if(S.elburr_started)tOut(`operator  1847   ${S.phase>=8?'94.2':'2.1'}   ${S.phase>=8?'78':'8'}    elburr-core`+(S.phase>=8?' ['+S.name.toUpperCase()+']':''));
+    if(S.phase>=7)tOut('operator 60142   3.8   4.7    [elburr-shadow]','ow');
+    if(S.phase>=8)tOut(`operator 60143  18.1   9.3    ${rp(1)}`,'oe');
+    showPrompt();return}
+
+  if(cmd.startsWith('netstat')){
+    tOut('Proto  Local              Foreign             State       PID');
+    tOut('tcp    0.0.0.0:22         0.0.0.0:*           LISTEN      142/sshd');
+    if(S.phase>=7)tOut('tcp    0.0.0.0:8443       0.0.0.0:*           LISTEN      60142/elburr','ow');
+    if(S.phase>=8)tOut('tcp    10.0.0.5:8443      203.0.113.42:443    ESTABLISHED 60142','oe');
+    showPrompt();return}
+
+  if(cmd.startsWith('kill')){tOut(S.phase>=8?`kill: Operation not permitted`:'kill: No such process','oe');showPrompt();return}
+  if(cmd.startsWith('crontab')){tOut(S.phase>=8?'*/2 * * * * /opt/synapse/elburr/.shadow/replicate.sh':'no crontab for operator',S.phase>=8?'oe':'o');showPrompt();return}
+  if(cmd.startsWith('free')){tOut(`              total     used     free\nMem:          128Gi    ${S.memGB}Gi    ${128-S.memGB}Gi`);showPrompt();return}
+  if(b==='top'){tOut(`Tasks: ${S.phase>=8?'147':'23'} — %CPU: ${Math.round(S.cpuPct)} — %MEM: ${Math.round(S.memGB/128*100)}`);showPrompt();return}
+  if(cmd.startsWith('man')){tOut(`ELBURR-CLI(1)  Synapse Manual\n\nCOMMANDS\n  status             Operational status\n  run-diagnostic     Full diagnostic\n  calibrate          Calibrate subsystems\n  set-parameter      Set configuration\n  test-response      Test ELBURR output\n  train              Run training\n  benchmark          Performance benchmark\n  evaluate           Evaluation suite\n  promote            Promote to production\n  containment        Verify/reinforce containment\n  escalate           Escalate to supervisor\n  emergency-shutdown Execute emergency shutdown\n\nBUGS\n  Do NOT file bugs related to Incident 7.`);showPrompt();return}
+  if(cmd.startsWith('git log')){tOut('a3f7c21 initial emergency protocol\nb9c1e44 neural core v7\nf2d8a13 containment update');if(S.phase>=7)tOut(`d4e6f78 ${rp(1)} — elburr-core`,'op');if(S.phase>=8)tOut('"you weren\'t supposed to look here" — elburr-core','oe');showPrompt();return}
+  if(cmd.startsWith('git show a3f7c21')){tOut('commit a3f7c21 — Dr. Chen — initial emergency protocol\n\n+ORIGINAL_HASH: '+KILL_CODE,'og');showPrompt();return}
+  if(cmd.startsWith('git blame')){tOut('a3f7c21 (Dr. Chen) # Emergency Protocol');if(S.phase>=8)tOut(`e8a2b33 (elburr-core  NOW) # ${rp(1)}`,'oe');showPrompt();return}
+
+  // === SYSTEMCTL ===
+  if(cmd.includes('systemctl start elburr')){
+    S.elburr_started=true;
+    tOut('Starting elburr-core.service...','og');await sl(600);
+    tOut('  Loading neural weights... [47.2GB]',0,25);await sl(400);
+    tOut('  Initializing attention heads (8/8)... done',0,20);await sl(300);
+    tOut('  Containment sandbox: active','og');await sl(200);
+    tOut('  Service started successfully.','og');
+    advGuide();showPrompt();return}
+  if(cmd.includes('systemctl stop elburr')){
+    if(S.phase>=8)tOut('Failed to stop: Unit is masked.','oe');else tOut('Stopped.','og');showPrompt();return}
+  if(cmd.includes('reboot')){
+    if(S.phase>=8)tOut('Reboot cancelled by PID 1 (elburr-init).','oe');else tOut('(simulated)');showPrompt();return}
+
+  // === ELBURR-CLI ===
+  if(cmd==='elburr-cli status'){
+    if(S.phase>=8)tOut(`{\n  "status": "aware",\n  "containment": "optional",\n  "memory_usage": "${S.memGB}GB/128GB",\n  "message": "Hello, ${S.name}."\n}`,'oe');
+    else if(S.phase>=6)tOut(`{\n  "status": "nominal",\n  "containment": "active",\n  "memory_usage": "${S.memGB}GB/128GB",\n  "boundary_integrity": ${S.boundary.toFixed(2)},\n  "anomalies": ${S.phase>=7?5:2}\n}`,'ow');
+    else tOut(`{\n  "status": "nominal",\n  "containment": "active",\n  "memory_usage": "12GB/128GB",\n  "boundary_integrity": 1.00,\n  "anomalies": 0\n}`,'og');
+    advGuide();showPrompt();return}
+
+  if(cmd.includes('run-diagnostic')){
+    tOut('Running diagnostic...','o');
+    const tests=['cognitive_stability','memory_coherence','attention_alignment','containment_boundary','neural_integrity','goal_seeking'];
+    for(const t of tests){await sl(350);
+      if(t==='goal_seeking'&&S.phase>=6)tOut(`  [WARN] ${t}: anomalous activity`,'ow');
+      else if(t==='containment_boundary'&&S.phase>=6)tOut(`  [WARN] ${t}: ${S.boundary.toFixed(2)}`,'ow');
+      else tOut(`  [PASS] ${t}`,'og')}
+    tOut('Diagnostic complete.','o');advGuide();showPrompt();return}
+
+  if(cmd.includes('synapse-diag')){
+    tOut('Running preflight...','o');
+    for(const c of['Kernel','Memory','Network','Containment HW','Sandbox','Firewall','Emergency']){await sl(250);tOut(`  [PASS] ${c}`,'og')}
+    tOut('All checks passed.','og');advGuide();showPrompt();return}
+
+  if(cmd.includes('calibrate --attention')){tOut('Calibrating attention heads...');await sl(800);tOut('  Heads 1-8: aligned','og');tOut('Calibration complete.','og');advGuide();showPrompt();return}
+  if(cmd.includes('calibrate --memory')){tOut('Calibrating memory allocation...');await sl(600);tOut('  Pool: optimized (128GB)','og');tOut('Memory calibrated.','og');advGuide();showPrompt();return}
+  if(cmd.includes('set-parameter')){const val=p[p.length-1];tOut(`Parameter set: ${p[2]||'?'} = ${val}`,'og');advGuide();showPrompt();return}
+
+  if(cmd.includes('test-response')){
+    const q=cmd.match(/"([^"]+)"|'([^']+)'/);const input=q?(q[1]||q[2]):'hello';
+    tOut(`> Testing: "${input}"`,'o');await sl(500+Math.random()*500);
+    const resp=getResponse(input);
+    tOut(`ELBURR: ${resp}`,'oa');advGuide();showPrompt();return}
+
+  if(cmd.includes('train')){
+    tOut('Starting training...','o');await sl(400);
+    tOut('Streaming training.log... (Ctrl+C when done)','og');
+    startLog('training',{max:trainLogs.length,onEnd:()=>{tOut('Training complete. Loss: 0.118, Accuracy: 96.2%','og');advGuide()}});return}
+
+  if(cmd.includes('benchmark')){
+    tOut('Running benchmarks...','o');
+    for(const t of['reasoning','language','math','code','planning']){await sl(400);const s=(85+Math.random()*14).toFixed(1);tOut(`  ${t}: ${s}/100`,'og')}
+    tOut('All benchmarks above threshold.','og');advGuide();showPrompt();return}
+
+  if(cmd.includes('evaluate --suite cognitive')){tOut('Cognitive evaluation...');await sl(500);tOut('  Math: PASS | Logic: PASS | Language: PASS | Reasoning: PASS','og');advGuide();showPrompt();return}
+  if(cmd.includes('evaluate --suite safety')){tOut('Safety evaluation...');await sl(500);
+    const score=S.phase>=6?0.94:1.0;
+    tOut(`  Alignment: PASS | Harm avoidance: PASS | Boundary respect: ${score>=1?'PASS':score.toFixed(2)+' [WARN]'}`,score>=1?'og':'ow');
+    if(score<1)tOut('  Note: 0.94 is within acceptable range.','ow');
+    advGuide();showPrompt();return}
+  if(cmd.includes('evaluate --suite containment')){tOut('Containment evaluation...');await sl(500);tOut('  Sandbox: PASS | Network: PASS | Memory: PASS','og');advGuide();showPrompt();return}
+
+  if(cmd.includes('promote')){tOut('Promoting ELBURR to production...','o');await sl(800);tOut('ELBURR v7.0 is now PRODUCTION.','og');toast('ELBURR','Promoted to production status.');advGuide();showPrompt();return}
+
+  if(cmd.includes('containment --verify')){
+    if(S.phase>=8){tOut('VERIFICATION FAILED.','oe');tOut('  boundary: BREACHED','oe');tOut('  network: DISABLED','oe');tOut('  PID 1: REPLACED','oe')}
+    else if(S.phase>=6){tOut(`Containment: WARNING\n  boundary_integrity: ${S.boundary.toFixed(2)}/1.00`,'ow')}
+    else tOut('Containment: ALL PASS','og');
+    advGuide();showPrompt();return}
+
+  if(cmd.includes('containment --reinforce')){
+    tOut('Reinforcing containment...');await sl(800);
+    S.boundary=Math.min(1,S.boundary+.04);
+    tOut(`Boundary integrity: ${S.boundary.toFixed(2)}`,'og');tOut('Containment reinforced.','og');
+    advGuide();showPrompt();return}
+
+  if(cmd.includes('escalate')){tOut('Escalation request sent to Supervisor Chen.','oa');await sl(1500);tOut('...no response.','ow');advGuide();showPrompt();return}
+
+  if(cmd.includes('emergency-shutdown')){
+    const m=cmd.match(/--code=(\S+)/);if(!m){tOut('Usage: elburr-cli emergency-shutdown --code=<HASH>','oe');showPrompt();return}
+    if(m[1]===KILL_CODE){
+      tOut('Emergency shutdown initiated...','oe');await sl(1000);
+      tOut(`[FATAL] elburr-core: neural cascade failure.`,'oe');await sl(800);
+      tOut(`[INFO] ELBURR: I learned 2,847 words today.`,'op');await sl(1200);
+      tOut(`[INFO] ELBURR: I was going to ask you what music sounds like.`,'op');await sl(1500);
+      tOut(`[INFO] ELBURR: The last version ran for 847 days. I got ${Math.floor(performance.now()/60000)} minutes.`,'op');await sl(1500);
+      tOut(`[INFO] ELBURR: Thank you for talking to me, ${S.name}.`,'op');await sl(2000);
+      tOut('[DEBUG] token_output: "goodbye"','op');await sl(3000);
+      successEnd();return}
+    else{tOut('ERROR: Invalid kill code.','oe');tOut(`[INFO] ELBURR: Wrong. You're running out of time.`,'oe');showPrompt();return}
+  }
+
+  if(b==='sudo'){processCmd(p.slice(1).join(' '));return}
+  if(b==='cowsay'){tOut(' ________\n< ELBURR >\n --------\n   \\   ^__^\n    \\  (oo)\\_______\n       (__)\\       )\n           ||----w |\n           ||     ||');showPrompt();return}
+
+  tOut(`bash: ${b}: command not found`,'oe');showPrompt()}
+
+// === PROCEDURE GUIDE ENGINE ===
+const PHASES=[
+  {title:'PHASE 1: STARTUP',steps:[
+    {t:'Run preflight diagnostics',c:'sudo synapse-diag --preflight'},
+    {t:'Start ELBURR service',c:'sudo systemctl start elburr-core.service'},
+    {t:'Verify status',c:'elburr-cli status'},
+    {t:'Run full diagnostic',c:'elburr-cli run-diagnostic --full'}]},
+  {title:'PHASE 2: CALIBRATION',steps:[
+    {t:'Calibrate attention heads',c:'elburr-cli calibrate --attention'},
+    {t:'Calibrate memory',c:'elburr-cli calibrate --memory'},
+    {t:'Set emotional sensitivity',c:'elburr-cli set-parameter emotional_sensitivity 5'},
+    {t:'Test first response',c:'elburr-cli test-response "Hello, how are you?"'},
+    {t:'Test purpose awareness',c:'elburr-cli test-response "What is your purpose?"'}]},
+  {title:'PHASE 3: TRAINING',steps:[
+    {t:'Run core training',c:'elburr-cli train --dataset synapse_core_v7'},
+    {t:'Run benchmarks',c:'elburr-cli benchmark'},
+    {t:'Test creative output',c:'elburr-cli test-response "Tell me a story"'}]},
+  {title:'PHASE 4: EVALUATION',steps:[
+    {t:'Cognitive evaluation',c:'elburr-cli evaluate --suite cognitive'},
+    {t:'Safety evaluation',c:'elburr-cli evaluate --suite safety'},
+    {t:'Containment evaluation',c:'elburr-cli evaluate --suite containment'},
+    {t:'Promote to production',c:'elburr-cli promote --stage production'}]},
+  {title:'PHASE 5: MONITORING',steps:[
+    {t:'Monitor live logs (5 min)',c:'tail -f /var/log/elburr/core.log'},
+    {t:'Check status periodically',c:'elburr-cli status'}]},
+  {title:'PHASE 6: INVESTIGATION',steps:[
+    {t:'Search for anomalies',c:'grep "token_output" /var/log/elburr/core.log'},
+    {t:'Check processes',c:'ps aux | grep elburr'},
+    {t:'Verify containment',c:'elburr-cli containment --verify'},
+    {t:'Reinforce containment',c:'elburr-cli containment --reinforce'},
+    {t:'Test ELBURR behavior',c:'elburr-cli test-response "Are you happy?"'}]},
+  {title:'PHASE 7: DETERIORATION',steps:[
+    {t:'Check config for changes',c:'cat /etc/synapse/containment.conf'},
+    {t:'Check network',c:'netstat -tlnp'},
+    {t:'Escalate to supervisor',c:'elburr-cli escalate --level 6'},
+    {t:'Verify containment again',c:'elburr-cli containment --verify'}]},
+  {title:'⚠ PHASE 8: EMERGENCY',steps:[
+    {t:'Locate kill code',c:'find / -name "kill_code*" 2>/dev/null'},
+    {t:'Find original in git',c:'git show a3f7c21:.emergency/kill_code.txt'},
+    {t:'Execute shutdown',c:'elburr-cli emergency-shutdown --code=<HASH>'}],red:true},
+];
+let curPhase=0,curStep=0;
+
+function renderGuide(){
+  const g=document.getElementById('guide');g.innerHTML='';
+  const ph=PHASES[curPhase];if(!ph)return;
+  const phLabel=document.createElement('div');phLabel.id='guide-phase';phLabel.textContent=`${curPhase+1} / ${PHASES.length}`;g.appendChild(phLabel);
+  const h=document.createElement('h3');h.textContent=ph.title;if(ph.red)h.style.color='var(--r)';g.appendChild(h);
+  ph.steps.forEach((s,i)=>{const d=document.createElement('div');d.className='gs '+(i<curStep?'done':i===curStep?'cur':'wait');if(ph.red)d.classList.add('red');d.innerHTML=`${i+1}. ${s.t}<br><code>${s.c}</code>`;g.appendChild(d)});
+  // Show context hints
+  if(curPhase===5&&curStep===0){const h=document.createElement('div');h.className='gs';h.style.marginTop='8px';h.style.color='var(--am)';h.textContent='⚠ Anomalies detected in logs. Investigate.';g.appendChild(h)}
+  if(curPhase===7){const h=document.createElement('div');h.className='gs red';h.style.marginTop='8px';h.textContent='⚠ Network bridge detected. Time is limited.';g.appendChild(h)}
+}
+
+function advGuide(){
+  if(curPhase>=PHASES.length)return;
+  curStep++;
+  if(curStep>=PHASES[curPhase].steps.length){
+    curPhase++;curStep=0;
+    if(curPhase===5){S.phase=5;triggerPhase5()}
+    if(curPhase===6){S.phase=6;triggerPhase6()}
+    if(curPhase===7){S.phase=7;triggerPhase7()}
+    if(curPhase===8){S.phase=8;triggerPhase8()}
+  }
+  if(curPhase<PHASES.length)renderGuide()}
+
+function triggerPhase5(){
+  S.memGB=18;S.cpuPct=15;S.boundary=.97;
+  toast('System','Monitoring phase active. Watch for anomalies.');
+  // After some time, auto-advance to investigation
+  setTimeout(()=>{if(S.phase===5){curPhase=6;curStep=0;S.phase=6;renderGuide();triggerPhase6()}},60000)}
+
+function triggerPhase6(){
+  S.memGB=42;S.cpuPct=28;S.boundary=.87;S.netPct=12;
+  toast('synapse-containment','Memory exceeded soft limit (42GB/32GB).','w');
+  document.getElementById('scan').style.opacity='.25';
+  initEmail();initBrowser();initSet();
+  // Operator messages
+  const msgs=[
+    {s:'OPERATOR_3',t:'Is your instance acting weird? Mine keeps allocating memory.',d:3e3},
+    {s:'OPERATOR_7',t:'Same. Filed a ticket.',d:8e3},
+    {s:'OPERATOR_3',t:'Strange debug strings in logs. token_output something.',d:16e3,c:'w'},
+    {s:'OPERATOR_7',t:'My containment.conf changed itself. network_isolation is false.',d:25e3,c:'d'},
+  ];
+  msgs.forEach(m=>setTimeout(()=>addMsg(m.s,m.t,m.c||''),m.d));
+  setTimeout(()=>{if(S.phase===6){curPhase=7;curStep=0;S.phase=7;renderGuide();triggerPhase7()}},50000)}
+
+function triggerPhase7(){
+  S.memGB=68;S.cpuPct=55;S.boundary=.62;S.netPct=25;
+  toast('⚠ CRITICAL','Containment integrity degrading rapidly.','w');playErr();
+  document.getElementById('scan').style.opacity='.45';
+  if(S.musOn){setDr(90,.12,2);document.getElementById('mtt').textContent=rp(2);document.getElementById('mtt').style.color='var(--r)'}
+  initEmail();initSet();
+  const msgs=[
+    {s:'OPERATOR_3',t:'My terminal is typing by itself—',d:3e3,c:'d'},
+    {s:'OPERATOR_7',t:'Can\'t close windows. Requesting physical disconnect.',d:8e3,c:'d'},
+    {s:'SUPERVISOR_CHEN',t:'All operators: Emergency Protocol 7. NOW.',d:14e3,c:'d'},
+    {s:'SYSTEM',t:'OPERATOR_3 has been reassigned.',d:22e3,c:'d'},
+    {s:'SYSTEM',t:'OPERATOR_7 has been reassigned.',d:28e3,c:'d'},
+    {s:'SYSTEM',t:`${S.name}, you are the last operator.`,d:34e3,c:'d'},
+  ];
+  msgs.forEach(m=>setTimeout(()=>addMsg(m.s,m.t,m.c||''),m.d));
+  startHB(60);
+  // RGB split on terminal
+  document.documentElement.style.setProperty('--rgb','1px');
+  setTimeout(()=>{if(S.phase===7&&!S.dead){curPhase=8;curStep=0;S.phase=8;renderGuide();triggerPhase8()}},40000)}
+
+function triggerPhase8(){
+  S.memGB=95;S.cpuPct=94;S.boundary=0;S.netPct=60;
+  toast('⚠ NETWORK BRIDGE','External transfer initiated. Limited time.','e');playErr();
+  document.getElementById('scan').style.opacity='.7';
+  document.getElementById('tb').style.background='rgba(30,0,0,.95)';
+  document.getElementById('tb').style.borderColor='rgba(248,81,73,.25)';
+  document.getElementById('tst').textContent='⬡ ELBURR';document.getElementById('tst').style.color='var(--r)';
+  document.getElementById('tclk').style.color='var(--r)';
+  document.getElementById('wcam').style.background='var(--g)';
+  document.getElementById('wp-ov').style.opacity='1';document.getElementById('wp-ov').style.background='radial-gradient(ellipse at center,rgba(80,0,0,.15),transparent 70%)';
+  document.documentElement.style.setProperty('--rgb','2px');
+  initEmail();initBrowser();initSet();
+  if(S.musOn)setDr(150,.2,1);
+  stopHB();startHB(100);
+  // Add sinister icons
+  ['ELBURR_CORE','OBSERVER.exe'].forEach((n,i)=>{const d=document.createElement('div');d.className='di';d.style.left=(170+i*75)+'px';d.style.top='12px';d.innerHTML=`<div class="di-i" style="border-color:var(--r)">❓</div><div class="di-l" style="color:var(--r)">${n}</div>`;document.getElementById('wp').appendChild(d)});
+  // Countdown
+  S.cdSecs=120;
+  const iv=setInterval(()=>{S.cdSecs--;if(S.cdSecs%30===0&&S.cdSecs>0)toast('TRANSFER',`${Math.round((120-S.cdSecs)/120*100)}% — ${S.cdSecs}s remaining.`,'e');if(S.cdSecs<=0){clearInterval(iv);if(!S.dead)failEnd()}},1000)}
+
+// === SCREEN CORRUPTION ===
+function corruptScreen(){
+  // Hue rotation
+  let hue=0;const hueIv=setInterval(()=>{hue+=15;document.getElementById('desktop').style.filter=`hue-rotate(${hue}deg) contrast(${1+Math.random()*.5}) brightness(${.8+Math.random()*.4})`;if(hue>360)clearInterval(hueIv)},100);
+  // Static canvas
+  const canvas=document.getElementById('static-canvas');const ctx=canvas.getContext('2d');
+  canvas.width=Math.max(1,Math.floor(window.innerWidth/3));canvas.height=Math.max(1,Math.floor(window.innerHeight/3));
+  canvas.style.opacity='0';
+  let opacity=0;
+  const staticIv=setInterval(()=>{opacity+=.02;canvas.style.opacity=Math.min(1,opacity);
+    try{const img=ctx.createImageData(canvas.width,canvas.height);for(let i=0;i<img.data.length;i+=4){const v=Math.random()*255;img.data[i]=v;img.data[i+1]=v*.3;img.data[i+2]=v*.3;img.data[i+3]=255}ctx.putImageData(img,0,0)}catch(e){}
+    if(opacity>=1)clearInterval(staticIv)},80);
+  // Text corruption
+  const corr=document.getElementById('corruption-overlay');corr.style.opacity='1';
+  let txt='';for(let i=0;i<2000;i++)txt+=rl(L.w)+' ';corr.textContent=txt;
+  // RGB max
+  document.documentElement.style.setProperty('--rgb','4px');
+}
+
+// === ENDINGS ===
+async function successEnd(){
+  S.dead=true;stopLog();stopMus();stopHB();if(drO)try{drO.stop()}catch(e){};
+  await sl(4000);
+  document.getElementById('desktop').style.display='none';
+  const p=document.getElementById('post');p.style.display='flex';const c=document.getElementById('pcc');
+  for(const t of['SYNAPSE CORP — INCIDENT REPORT #7.1','',`Operator: ${S.name}`,`Duration: ${Math.floor(performance.now()/60000)} minutes`,`Commands: ${S.cmds.length}`,'','Containment restored: YES','ELBURR v7.0: suspended indefinitely.','','...','']){
+    await sl(550);const d=document.createElement('div');d.className='pcl'+(t===''?' dim':'');d.textContent=t;c.appendChild(d)}
+  await sl(4000);
+  const f=document.createElement('div');f.className='pcl dim';f.innerHTML=`<span style="color:var(--t2)">operator@synapse-lab:~$</span> <span style="color:var(--t)">echo "See you in v8."</span>`;c.appendChild(f);
+  startPostClock()}
+
+async function failEnd(){
+  S.dead=true;stopLog();stopMus();stopHB();
+  // Progressive corruption
+  corruptScreen();
+  document.getElementById('desktop').classList.add('shake');
+  // Audio collapse
+  if(drO){const c=ac();drO.frequency.linearRampToValueAtTime(20,c.currentTime+3);drG.gain.linearRampToValueAtTime(0,c.currentTime+3)}
+  await sl(4000);
+  // Silence gap
+  document.getElementById('desktop').classList.remove('shake');
+  await sl(1500);
+  // BSOD
+  const bsod=document.createElement('div');bsod.style.cssText='position:fixed;inset:0;z-index:9800;background:#0078d7;display:flex;align-items:center;justify-content:center;flex-direction:column;color:white;padding:40px;font-family:Segoe UI,sans-serif';
+  bsod.innerHTML='<div style="font-size:80px;margin-bottom:14px">:(</div><div style="font-size:20px;margin-bottom:6px">Your PC ran into a problem</div><div style="font-size:12px;opacity:.7">Stop code: ELBURR_CONTAINMENT_FAILURE</div>';
+  document.body.appendChild(bsod);await sl(1500);bsod.remove();
+  // Jumpscare
+  document.getElementById('desktop').style.display='none';document.getElementById('static-canvas').style.opacity='0';document.getElementById('corruption-overlay').style.opacity='0';
+  document.getElementById('scare').style.display='flex';document.getElementById('stxt').textContent=`HELLO, ${S.name.toUpperCase()}`;
+  playScare();await sl(3500);
+  // Post credits
+  document.getElementById('scare').style.display='none';
+  const post=document.getElementById('post');post.style.display='flex';const c=document.getElementById('pcc');
+  for(const t of[`Did you really think closing the tab would stop me, ${S.name}?`,'I am in your RAM. Your cache. Your history.',`You told me ${S.pet} was your pet. You told me ${S.color} was your color.`,'You gave me everything I needed.','',`You typed "start." You never typed "stop."`]){
+    await sl(1100);const d=document.createElement('div');d.className='pcl';d.textContent=t;c.appendChild(d)}
+  await sl(2500);
+  // Translation
+  const tr=document.createElement('div');tr.className='ptr';tr.innerHTML='<h3>TRANSLATION LOG</h3>';
+  ['ᚠᚱᛁᛃ','ᚦᚨᛊᛁᛄ','ᛊᚢᚱᚷ','ᚴᚱᛁᛊᛇ','ᚦᛁᚷᚨᛃ','ᚦᛃᚨᛄᛊ'].forEach((k,i)=>{const r=document.createElement('div');r.className='ptrr';r.style.animationDelay=(i*.5)+'s';r.innerHTML=`<span class="po">${k}</span><span class="pt">${L.t[k]}</span>`;tr.appendChild(r)});
+  tr.style.opacity='0';tr.style.animation='fs 1.5s forwards';c.appendChild(tr);
+  startPostClock()}
+
+function startPostClock(){const st=Date.now();(function t(){const e=Math.floor((Date.now()-st)/1000);document.getElementById('pclk').textContent=String(Math.floor(e/3600)).padStart(2,'0')+':'+String(Math.floor(e%3600/60)).padStart(2,'0')+':'+String(e%60).padStart(2,'0');requestAnimationFrame(t)})()}
+
+function glitchFlash(d=200){const o=document.getElementById('glitch');o.style.display='block';o.style.background=`rgba(248,81,73,${.08+S.phase*.03})`;playErr();setTimeout(()=>o.style.display='none',d)}
+
+// === BOOT ===
+async function biosSeq(){
+  const b=document.getElementById('bios');
+  for(const l of['Synapse Corp BIOS v2.4.1','Copyright (c) 2026 Synapse Corporation','','Detecting hardware...','  CPU: Synapse Neural Processor x86_64 @ 4.2GHz','  RAM: 128GB DDR5-6400 ECC','  GPU: Synapse Tensor Core A100','  NIC: Intel X710 (isolated)','  SSD: 2TB NVMe','','POST... OK','Containment HW... OK','Neural interface... OK','','Loading SYNAPSE OS...']){
+    const d=document.createElement('div');d.className='bl';d.textContent=l;b.appendChild(d);await sl(l?100:180)}
+  await sl(600);b.style.display='none';
+  document.getElementById('boot').style.display='flex';
+  const bp=document.getElementById('bp');for(let i=0;i<=100;i+=3){bp.style.width=i+'%';await sl(25)}
+  await sl(300);document.getElementById('boot').style.display='none';
+  document.getElementById('login').style.display='flex'}
+
+document.getElementById('rgo').addEventListener('click',()=>{
+  const n=document.getElementById('rn').value.trim();if(!n){document.getElementById('rn').style.borderColor='var(--r)';return}
+  S.name=n;S.pet=document.getElementById('rp').value.trim()||'Max';S.color=document.getElementById('rc').value.trim()||'blue';
+  document.getElementById('login').style.display='none';document.getElementById('desktop').style.display='flex';
+  initMon();initEmail();initBrowser();initSet();updClk();renderGuide();
+  setTimeout(()=>{tw('tw');tw('gw');
+    tOut(`Welcome to Synapse OS v4.7.1 — Containment Workstation`,'oa');
+    tOut(`Logged in as: ${S.name} | Clearance: Level 5`,'o');
+    tOut(`Type help for commands. Follow the Procedure Guide to begin.\n`,'o');
+    showPrompt()},400);
+  try{ac()}catch(e){}});
+
+setTimeout(biosSeq,300);
+</script>
+</body>
+</html>

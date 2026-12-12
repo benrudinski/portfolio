@@ -1,0 +1,179 @@
+/* ═══════════════════════════════════════════════════════════════════════
+   SCOREBOARD STUDIO  (css/scoreboard.css)
+   Structural, variable-driven styles for the custom broadcast board plus the
+   designer UI. All visual values come from CSS custom properties set inline
+   by sbStyleVars() in js/scoreboard.js, so one stylesheet drives every design.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* ── THE BOARD ───────────────────────────────────────────────────────── */
+.sb-board{
+  position:relative; overflow:hidden;
+  padding:15px 18px 0; text-align:center; color:#fff;
+  background:var(--sb-bg,linear-gradient(160deg,#201d34,#09090d));
+  border:var(--sb-border,0 solid transparent);
+  border-radius:var(--sb-radius,0);
+  box-shadow:var(--sb-glow,none);
+}
+/* Decorative pattern layer (kept BEHIND content). */
+.sb-board.sb-pat::before{
+  content:""; position:absolute; inset:0; pointer-events:none; z-index:0;
+  opacity:var(--sb-pat-op,.12);
+}
+.sb-board>*{position:relative; z-index:1;}
+.sb-board[data-pattern="stripes"]::before{
+  background:repeating-linear-gradient(45deg,var(--sb-pat-color) 0 8px,transparent 8px 22px);}
+.sb-board[data-pattern="dots"]::before{
+  background:radial-gradient(var(--sb-pat-color) 1.5px,transparent 1.6px); background-size:16px 16px;}
+.sb-board[data-pattern="grid"]::before{
+  background:linear-gradient(var(--sb-pat-color) 1px,transparent 1px),linear-gradient(90deg,var(--sb-pat-color) 1px,transparent 1px);
+  background-size:22px 22px;}
+.sb-board[data-pattern="chevron"]::before{
+  background:repeating-linear-gradient(135deg,var(--sb-pat-color) 0 6px,transparent 6px 12px),repeating-linear-gradient(45deg,var(--sb-pat-color) 0 6px,transparent 6px 12px);
+  background-size:24px 24px;}
+.sb-board[data-pattern="vignette"]::before{
+  background:radial-gradient(circle at 50% 40%,var(--sb-pat-color),transparent 62%);}
+.sb-board[data-pattern="noise"]::before{
+  background:radial-gradient(var(--sb-pat-color) .5px,transparent .6px),radial-gradient(var(--sb-pat-color) .5px,transparent .6px);
+  background-size:5px 5px,7px 7px; background-position:0 0,3px 4px;}
+
+/* Status pill */
+.sb-status{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:8px}
+.sb-status span{padding:4px 10px;border-radius:3px;background:var(--sb-status-bg);color:var(--sb-status-color);
+  font:14px var(--sb-status-font);letter-spacing:2px}
+.sb-status b{font:8px 'IBM Plex Sans';letter-spacing:1.5px;color:rgba(255,255,255,.62)}
+
+/* Scoreline */
+.sb-scoreline{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:15px}
+.sb-team{display:flex;align-items:center;justify-content:flex-end;gap:10px}
+.sb-team.right{justify-content:flex-start}
+.sb-name{font-family:var(--sb-name-font);font-size:var(--sb-name-size);color:var(--sb-name-color);
+  letter-spacing:var(--sb-name-spacing);text-transform:var(--sb-name-transform);font-weight:var(--sb-name-weight);line-height:1}
+
+/* Badge — a shaped div with the flag/crest as its background (bypasses the
+   global <img> flag treatments so custom shapes work cleanly). */
+.sb-badge{display:inline-block;flex:none;width:var(--sb-badge-size);height:var(--sb-badge-size);
+  background-position:center;background-repeat:no-repeat;border:var(--sb-badge-border);
+  box-shadow:0 0 0 1px rgba(0,0,0,.15);background-color:#f4f4f4}
+.sb-board[data-badge-shape="rounded"] .sb-badge{border-radius:6px}
+.sb-board[data-badge-shape="square"] .sb-badge{border-radius:0}
+.sb-board[data-badge-shape="circle"] .sb-badge{border-radius:50%}
+.sb-board[data-badge-shape="pill"] .sb-badge{border-radius:999px}
+.sb-board[data-badge-shape="shield"] .sb-badge{border-radius:6px 6px 0 0;clip-path:polygon(0 0,100% 0,100% 62%,50% 100%,0 62%)}
+.sb-board[data-badge-shape="hexagon"] .sb-badge{clip-path:polygon(25% 5%,75% 5%,100% 50%,75% 95%,25% 95%,0 50%)}
+.sb-board[data-badge-shape="diamond"] .sb-badge{clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+/* shield/hex/diamond can't show a border via clip-path — drop it to avoid a clipped frame */
+.sb-board[data-badge-shape="shield"] .sb-badge,
+.sb-board[data-badge-shape="hexagon"] .sb-badge,
+.sb-board[data-badge-shape="diamond"] .sb-badge{border:0;box-shadow:none}
+
+/* Score box */
+.sb-score{display:flex;align-items:center;gap:10px;padding:5px 14px;
+  background:var(--sb-score-bg);border-radius:var(--sb-score-radius);border:var(--sb-score-border)}
+.sb-score>b{font-family:var(--sb-score-font);font-size:var(--sb-score-size);color:var(--sb-score-color);line-height:1}
+.sb-emblem{display:inline-flex;align-items:center;justify-content:center;width:var(--sb-emblem-size);height:calc(var(--sb-emblem-size) * 1.3)}
+.sb-emblem-txt{font-size:var(--sb-emblem-size);line-height:1;color:var(--sb-accent)}
+.sb-emblem-gap{width:8px;height:8px}
+.sb-emblem-logo{width:var(--sb-emblem-size);height:calc(var(--sb-emblem-size) * 1.3);object-fit:contain}
+.sb-emblem .asb-trophy-svg{width:calc(var(--sb-emblem-size) * .78);height:var(--sb-emblem-size)}
+
+.sb-pens{margin:5px 0;color:var(--sb-accent);font:12px 'Bebas Neue';letter-spacing:2px}
+
+/* Goal summary strip */
+.sb-goals{display:grid;grid-template-columns:1fr 70px 1fr;gap:10px;margin:11px -18px 0;padding:10px 16px;
+  background:var(--sb-summary-bg);color:var(--sb-summary-text)}
+.sb-goals>div{display:flex;flex-direction:column;gap:3px;font:10px 'IBM Plex Sans';text-transform:uppercase}
+.sb-goals>div:first-child{text-align:right}
+.sb-goals>div:last-child{text-align:left}
+.sb-goals>div *{color:var(--sb-summary-text)!important}
+.sb-goals>strong{align-self:center;font:11px 'Bebas Neue';letter-spacing:1.5px;color:var(--sb-summary-head)}
+
+/* ── STUDIO (gallery + assignment) ───────────────────────────────────── */
+.sb-studio{max-width:1100px;margin:0 auto}
+.sb-hero{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;
+  background:linear-gradient(135deg,#2a2050,#1a1a3a);border:1px solid #3a3060;border-radius:14px;padding:22px 24px;margin-bottom:18px}
+.sb-hero h2{margin:0;font-family:'Bebas Neue';font-size:34px;letter-spacing:3px;color:#d4a843}
+.sb-hero p{margin:6px 0 0;color:#b9b0d6;font-size:13px;max-width:640px;line-height:1.5}
+.sb-new{flex:none;background:linear-gradient(135deg,#d4a843,#b8862a);color:#1a1a2e;border:0;border-radius:10px;
+  padding:12px 20px;font-family:'Bebas Neue';font-size:16px;letter-spacing:1.5px;cursor:pointer}
+.sb-new:hover{filter:brightness(1.08)}
+.sb-active-banner{background:#2a2410;border:1px solid #c69224;border-radius:10px;padding:10px 14px;margin-bottom:16px;
+  color:#f6dd88;font-size:13px}
+.sb-active-banner button{margin-left:8px;background:#c69224;color:#1a1a2e;border:0;border-radius:6px;padding:4px 10px;cursor:pointer;font-family:'Bebas Neue';letter-spacing:1px}
+
+.sb-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;margin-bottom:26px}
+.sb-card{background:#171326;border:1px solid #2f2748;border-radius:12px;overflow:hidden;transition:border-color .15s,transform .15s}
+.sb-card:hover{border-color:#d4a843;transform:translateY(-2px)}
+.sb-card.active{border-color:#f6dd88;box-shadow:0 0 0 2px rgba(246,221,136,.35)}
+.sb-card-preview{padding:10px;background:#0c0a16;transform:scale(.92);transform-origin:top center}
+.sb-card-foot{padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.sb-card-name{font-family:'Bebas Neue';font-size:16px;letter-spacing:1px;color:#efe6ff}
+.sb-card-name em{font-style:normal;font-size:9px;color:#8a80a8;background:#241d3c;padding:2px 6px;border-radius:4px;margin-left:6px;letter-spacing:1px}
+.sb-card-btns{display:flex;gap:6px;flex-wrap:wrap}
+.sb-card-btns button{background:#241d3c;color:#c9bdf0;border:0;border-radius:6px;padding:6px 10px;cursor:pointer;
+  font-family:'Bebas Neue';font-size:12px;letter-spacing:.5px}
+.sb-card-btns button:hover{background:#312850}
+.sb-card-btns button.on{background:#d4a843;color:#1a1a2e}
+.sb-card-btns .sb-del{background:#3a1c1c;color:#e79b9b;margin-left:auto}
+.sb-card-btns .sb-del:hover{background:#5a2626}
+
+.sb-assign{background:#141020;border:1px solid #2a2340;border-radius:12px;padding:18px 20px}
+.sb-assign h3{margin:0 0 4px;font-family:'Bebas Neue';font-size:20px;letter-spacing:2px;color:#d4a843}
+.sb-assign-sub{color:#9a90b8;font-size:12px;margin:0 0 14px;line-height:1.5;max-width:720px}
+.sb-assign-table{width:100%;border-collapse:collapse}
+.sb-assign-table tr{border-bottom:1px solid #221c38}
+.sb-assign-table td{padding:9px 6px;vertical-align:middle}
+.sb-assign-name b{display:block;color:#e7ddff;font-size:14px}
+.sb-assign-name small{color:#7d7398;font-size:11px}
+.sb-assign-table select{width:100%;max-width:320px;background:#221c38;color:#d8cdf5;border:1px solid #372c58;border-radius:7px;padding:8px 10px;font-size:13px;cursor:pointer}
+
+/* ── EDITOR ──────────────────────────────────────────────────────────── */
+.sb-editor{max-width:1180px;margin:0 auto}
+.sb-editor-head{display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.sb-back{background:#241d3c;color:#c9bdf0;border:0;border-radius:8px;padding:9px 14px;cursor:pointer;font-family:'Bebas Neue';letter-spacing:1px}
+.sb-back:hover{background:#312850}
+.sb-name-input{flex:1;min-width:200px;background:#171326;border:1px solid #372c58;border-radius:8px;color:#f0e9ff;
+  font-family:'Bebas Neue';font-size:22px;letter-spacing:1px;padding:8px 14px}
+.sb-name-input:read-only{opacity:.7}
+.sb-editor-actions{display:flex;gap:8px}
+.sb-editor-actions button{background:#241d3c;color:#c9bdf0;border:0;border-radius:8px;padding:9px 14px;cursor:pointer;font-family:'Bebas Neue';letter-spacing:1px}
+.sb-editor-actions .sb-del{background:#3a1c1c;color:#e79b9b}
+.sb-builtin-note{background:#1d1830;border:1px solid #372c58;border-radius:8px;padding:8px 12px;color:#a99fca;font-size:12px;margin-bottom:14px}
+.sb-builtin-note b{color:#d4a843}
+
+.sb-editor-grid{display:grid;grid-template-columns:1fr 380px;gap:20px;align-items:start}
+@media(max-width:900px){.sb-editor-grid{grid-template-columns:1fr}}
+.sb-controls{display:flex;flex-direction:column;gap:14px}
+.sb-preset-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:#141020;border:1px solid #2a2340;border-radius:10px;padding:10px 12px}
+.sb-preset-row>span{color:#9a90b8;font-size:12px;margin-right:4px}
+.sb-preset-chip{background:#241d3c;color:#c9bdf0;border:0;border-radius:6px;padding:6px 10px;cursor:pointer;font-size:12px}
+.sb-preset-chip:hover{background:#d4a843;color:#1a1a2e}
+
+.sb-sec{background:#141020;border:1px solid #2a2340;border-radius:10px;overflow:hidden}
+.sb-sec>h4{margin:0;padding:11px 14px;background:#1b1530;color:#d4a843;font-family:'Bebas Neue';font-size:15px;letter-spacing:1.5px;border-bottom:1px solid #2a2340}
+.sb-sec-body{padding:12px 14px;display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+@media(max-width:520px){.sb-sec-body{grid-template-columns:1fr}}
+
+.sb-ctl{display:flex;flex-direction:column;gap:5px;font-size:12px;color:#b6acd2}
+.sb-ctl>span{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sb-ctl>span b{color:#d4a843;font-family:'Bebas Neue';font-size:12px}
+.sb-ctl input[type=text],.sb-ctl select{background:#221c38;color:#e6ddfb;border:1px solid #372c58;border-radius:7px;padding:7px 9px;font-size:13px;width:100%}
+.sb-ctl input[type=color]{width:100%;height:34px;background:#221c38;border:1px solid #372c58;border-radius:7px;padding:2px;cursor:pointer}
+.sb-ctl input[type=range]{width:100%;accent-color:#d4a843;cursor:pointer}
+.sb-ctl-toggle{flex-direction:row;align-items:center;gap:8px;grid-column:1 / -1}
+.sb-ctl-toggle input{width:16px;height:16px;accent-color:#d4a843;cursor:pointer}
+.sb-ctl-color,.sb-ctl-range,.sb-ctl-select,.sb-ctl-text{min-width:0}
+
+.sb-preview-sticky{position:sticky;top:12px;background:#0c0a16;border:1px solid #2a2340;border-radius:12px;padding:14px}
+.sb-preview-label{font-family:'Bebas Neue';color:#8a80a8;letter-spacing:2px;font-size:12px;margin-bottom:10px}
+.sb-preview-box{border-radius:10px;overflow:hidden}
+.sb-preview-hint{margin-top:12px;color:#7d7398;font-size:11px;line-height:1.5}
+
+/* Pre-start picker card (SETTINGS) */
+.sb-prestart-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sb-open-studio{background:#2a2050;color:#d4a843;border:1px solid #d4a843;border-radius:8px;padding:7px 12px;cursor:pointer;font-family:'Bebas Neue';letter-spacing:1px}
+.sb-open-studio:hover{background:#d4a843;color:#1a1a2e}
+.sb-prestart-row{display:flex;gap:12px;margin-bottom:12px}
+.sb-prestart .sb-ctl>span{color:#8a8398}
+.sb-prestart-preview{border-radius:10px;overflow:hidden;border:1px solid #e0d8c8}
+
+/* Nav button for the studio picks up the same styling as the others. */

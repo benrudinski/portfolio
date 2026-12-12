@@ -1,0 +1,9 @@
+node_modules
+dist
+.DS_Store
+*.log
+.env*
+.claude/settings.local.json
+
+# résumé PDF has personal contact details: keep it local
+public/resume.pdf

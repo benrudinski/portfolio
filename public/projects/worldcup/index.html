@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>World Cup 2026 Simulator</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/scoreboard.css?v=20260802a">
+</head>
+<body>
+
+<div class="header">
+  <div class="header-inner">
+    <div class="logo">
+      <img id="wc26HeaderLogo" class="wc26-header-logo" alt="FIFA World Cup 2026">
+      <div>
+        <h1 id="wcTitle">WORLD CUP 2026</h1>
+        <small id="wcSub">USA • CANADA • MEXICO — TOURNAMENT SIMULATOR</small>
+        <span style="display:inline-flex;align-items:center;gap:6px;margin-top:4px">
+        <select id="wcYear" onchange="onYearSelect(this.value)" style="background:#2a2050;color:#d4a843;border:1px solid #444;border-radius:4px;padding:2px 6px;font-family:Bebas Neue;font-size:12px;letter-spacing:1px;cursor:pointer"><option value="2026">2026</option><option value="2030">2030</option><option value="2034">2034</option><option value="2038">2038</option><option value="2042">2042</option><option value="2046">2046</option><option value="2050">2050</option><option value="2054">2054</option><option value="2058">2058</option></select>
+        <span id="wcFormatSelect" class="format-switcher" title="Choose tournament format"><button data-format="48" onclick="applyWCFormat(48)">48</button><button data-format="64" onclick="applyWCFormat(64)">64</button><button data-format="256" onclick="applyWCFormat(256)">256 CUP</button></span>
+        </span>
+      </div>
+    </div>
+    <div class="nav" id="mainNav">
+      <button onclick="switchTab('qualifying')">QUALIFYING</button>
+      <button class="active" onclick="switchTab('groups')">GROUPS</button>
+      <button onclick="switchTab('bracket')">BRACKET</button>
+      <button onclick="switchTab('goldenboot')">GOLDEN BOOT</button>
+      <button onclick="switchTab('rankings')">RANKINGS</button>
+      <button onclick="switchTab('teams')">ALL TEAMS</button>
+      <button onclick="switchTab('scoreboards')">SCOREBOARDS</button>
+      <button onclick="switchTab('domestic')">DOMESTIC</button>
+      <button onclick="switchTab('settings')">SETTINGS</button>
+    </div>
+    <button class="sim-all-btn" onclick="simulateAll()">🎲 SIMULATE ALL</button>
+    <button class="sim-all-btn" style="background:linear-gradient(135deg,#666,#444)" onclick="if(confirm('Clear all results?')){state.groupResults={};state.knockout={round:null,matches:{},results:{}};state.champion=null;state.suspensions={};state.injuries={};render()}">↻ CLEAR ALL</button>
+  </div>
+</div>
+
+<div class="main" id="mainContent"></div>
+
+<!-- Modals -->
+<div id="modalContainer"></div>
+<div id="confettiContainer"></div>
+
+<!-- Application modules (order matters: data → squads → progression/lifetime → simulation → ui → qualification, then bootstrap) -->
+<script src="js/data.js"></script>
+<script src="js/squads.js"></script>
+<script src="js/ea_ratings.js"></script>
+<script src="js/players.js"></script>
+<script src="js/plteams.js"></script>
+<script src="js/club_players.js"></script>
+<script src="js/club_expansion.js"></script>
+<script src="js/english_fa_cup.js"></script>
+<script src="js/english_real_squads.js"></script>
+<script src="js/english_manual_squads.js"></script>
+<script src="js/domestic_squads.js"></script>
+<script src="js/domestic_transfers.js"></script>
+<script src="js/progression.js"></script>
+<script src="js/historic.js"></script>
+<script src="js/lifetime.js"></script>
+<script src="js/rankings.js"></script>
+<script src="js/results2026.js"></script>
+<script src="js/simulation.js"></script>
+<script src="js/pitch2d.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/qualification.js"></script>
+<script src="js/supercup.js"></script>
+<script src="js/scoreboard.js?v=20260802a"></script>
+<script src="js/domestic_data.js"></script>
+<script src="js/domestic_engine.js"></script>
+<script src="js/domestic_ui.js"></script>
+<script>initWorld();render();
+// VERTICAL-stripe flags only: cover would crop their side stripes, so show the whole flag
+// (contain) over a stretched copy of the SAME flag to fill the square by extending it
+// vertically (no white gaps, no distortion of the real flag). Every OTHER flag uses the CSS
+// default (cover / centre). Canada has its own square-svg special case. CSS can't read an
+// <img>'s src, so the observer tags vertical flags and mirrors their src into background-image.
+(function(){
+  // FILL: pure vertical-STRIPE flags — the whole flag (contain) over a stretched copy of itself,
+  // which extends the stripes to fill the square seamlessly (no gaps, no distortion). Cheap.
+  var FILL=new Set(['fr','it','ie','be','ro','td','ml','gn','ci','ng','sn','cm','pe','om','mt','bj','mg','gw']);
+  // CLAMP: vertical flags with a big CENTRED emblem (Canada's leaf, Mexico's eagle, Portugal's
+  // crest…). A stretched copy would echo the emblem into the corners, so instead we EDGE-EXTEND:
+  // the flag's own top and bottom edge rows are stretched into the top/bottom bars, filling the
+  // square with the flag's colours (NO white gaps) while the emblem — which never touches the
+  // edges — stays put with no echo. Built once per country via a CORS canvas.
+  var CLAMP=new Set(['ca','mx','pt','md','ad','bb','gt','dz','vc']);
+  var clampCache={};
+  function edgeClamp(targetImg,url,code){
+    if(clampCache[code]){targetImg.style.backgroundImage='url("'+clampCache[code]+'")';return;}
+    var im=new Image();im.crossOrigin='anonymous';
+    im.onload=function(){
+      var w=im.naturalWidth,h=im.naturalHeight;if(!w||!h){targetImg.style.backgroundImage='url("'+url+'")';return;}
+      var S=Math.max(w,h),oy=(S-h)/2;
+      var cv=document.createElement('canvas');cv.width=S;cv.height=S;
+      var cx=cv.getContext('2d');if(!cx){targetImg.style.backgroundImage='url("'+url+'")';return;}
+      cx.drawImage(im,0,0,w,1,0,0,S,Math.ceil(oy)+1);          // top edge row → top bar
+      cx.drawImage(im,0,h-1,w,1,0,Math.floor(oy+h)-1,S,S-(oy+h)+2); // bottom edge row → bottom bar
+      cx.drawImage(im,0,0,w,h,0,oy,S,h);                        // the real flag, centred
+      try{clampCache[code]=cv.toDataURL('image/png');targetImg.style.backgroundImage='url("'+clampCache[code]+'")';}
+      catch(e){targetImg.style.backgroundImage='url("'+url+'")';}
+    };
+    im.onerror=function(){targetImg.style.backgroundImage='url("'+url+'")';};
+    im.src=url;
+  }
+  function proc(img){
+    if(!img)return;
+    var s=img.currentSrc||img.getAttribute('src')||'';
+    var m=s.match(/flagcdn\.com\/[^/]+\/([a-z]{2})\.png/i);
+    if(!m)return; // only country flags
+    if(img.dataset.flagFillSrc===s)return;
+    var code=m[1].toLowerCase();
+    img.dataset.flagFill='1';
+    img.dataset.flagFillSrc=s;
+    img.classList.remove('flag-fill');
+    img.style.backgroundImage='';
+    if(FILL.has(code)){
+      img.classList.add('flag-fill');
+      img.style.backgroundImage='url("'+s.replace(/"/g,'\\"')+'")';
+    }else if(CLAMP.has(code)){
+      img.classList.add('flag-fill');       // same contain + 100% 100% background CSS…
+      edgeClamp(img,s,code);                // …but the background is the edge-extended canvas
+    }
+    // everything else keeps the CSS default (object-fit:cover / centre)
+  }
+  function scan(node){
+    if(!node||node.nodeType!==1)return;
+    if(node.matches&&node.matches('img[src*="flagcdn.com"]'))proc(node);
+    if(node.querySelectorAll)node.querySelectorAll('img[src*="flagcdn.com"]').forEach(proc);
+  }
+  window.applyFlagTreatments=function(root){scan(root||document.body)};
+  new MutationObserver(function(muts){muts.forEach(function(m){if(m.type==='attributes')proc(m.target);else m.addedNodes.forEach(scan)})}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['src']});
+  scan(document.body);
+})();
+</script>
+</body>
+</html>
