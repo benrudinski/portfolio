@@ -150,7 +150,7 @@ const projects: Omit<Project, 'pos' | 'year' | 'role' | 'highlights'>[] = [
     description: [
       'Simulates the whole tournament, from qualifying to the final, with goals, cards, injuries and shootouts.',
     ],
-    links: [{ label: 'Play', href: '/projects/worldcup/index.html' }],
+    links: [{ label: 'Play', href: '/projects/worldcup/index.html' }, { label: 'Code', href: 'https://github.com/benrudinski/worldcupsim' }],
     code: {
       file: 'simulate.py',
       source: `def simulate_tournament(bracket, ratings, n=10_000):
@@ -173,7 +173,7 @@ const projects: Omit<Project, 'pos' | 'year' | 'role' | 'highlights'>[] = [
     color: '#ffcfa0',
     tags: ['JavaScript', 'Leaflet', 'OpenStreetMap'],
     description: ['A walking-route planner built on OpenStreetMap.'],
-    links: [{ label: 'Open the app', href: '/projects/routebuddy/index.html' }],
+    links: [{ label: 'Open the app', href: '/projects/routebuddy/index.html' }, { label: 'Code', href: 'https://github.com/benrudinski/routebuddy' }],
     code: {
       file: 'route.ts',
       source: `function shortestPath(graph: Graph, from: Node, to: Node) {
@@ -223,7 +223,7 @@ print(f"R² = {model.score(X_test, y_test):.3f}")`,
     color: '#ff8f8f',
     tags: ['JavaScript', 'game'],
     description: ['A horror game that runs inside a fake operating system.'],
-    links: [{ label: 'Play', href: '/projects/elburr/index.html' }],
+    links: [{ label: 'Play', href: '/projects/elburr/index.html' }, { label: 'Code', href: 'https://github.com/benrudinski/elburr' }],
     chart: { title: '', kind: 'bars', values: [1] },
     shape: () => new Float32Array(0),
   },
