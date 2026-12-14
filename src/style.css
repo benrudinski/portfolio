@@ -1240,6 +1240,12 @@ html.simple .proj-rail {
 .fo-label.fo-right {
   transform: translate(-100%, -50%);
 }
+.fo-label.fo-center {
+  transform: translate(-50%, -50%);
+}
+.fo-label.fo-small {
+  font-size: 10.5px;
+}
 .fo-value {
   transform: translateY(-50%);
   font-size: 12.5px;

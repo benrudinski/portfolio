@@ -1,6 +1,7 @@
 import { envelopesShape } from './shapes/admissionsScenes';
 import { eyeShape, friendlyShape } from './shapes/eye';
 import { equityChart, equityOverlay } from './shapes/equityChart';
+import { calibrationChart, calibrationOverlay, pipelineDiagram, pipelineOverlay } from './shapes/marketCharts';
 import { ladderOverlay, ladderRun } from './shapes/ladderScenes';
 import { worldCupRun } from './shapes/worldcupScenes';
 import { accuracyBars, chartsOverlay, embeddingSpace, featureSpace } from './shapes/genres';
@@ -113,7 +114,9 @@ export const STORIES: Record<string, Story> = {
       { h: 'the fix, tested once', p: 'I removed the bias, fit the tails to how contracts actually settled, and capped each hour at 2% of the bankroll. On two weeks of November data it had never seen, it made 20 small trades and finished up 0.95%. Its odds were no better than the market’s, so the honest takeaway is that it stopped losing, not that it found an edge.' },
     ],
     figures: [
+      { kind: 'custom', make: (n) => pipelineDiagram(n), overlay: pipelineOverlay(), caption: '' },
       { kind: 'custom', sequence: (n, run) => ladderRun(n, run), overlay: ladderOverlay(), keepOrder: true, caption: '' },
+      { kind: 'custom', make: (n) => calibrationChart(n), overlay: calibrationOverlay(), caption: '' },
       { kind: 'custom', make: (n) => equityChart(n), overlay: equityOverlay(), caption: '' },
     ],
   },
