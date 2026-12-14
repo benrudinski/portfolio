@@ -23,7 +23,10 @@ html {
 body {
   margin: 0;
   /* --bg-live is set from JS: each section and project has its own tint, blended on scroll */
-  background: radial-gradient(ellipse 90% 70% at 50% 0%, rgba(255, 235, 210, 0.045) 0%, transparent 70%) fixed, var(--bg-live, var(--bg));
+  background:
+    radial-gradient(ellipse 70% 60% at var(--wash-x, 18%) var(--wash-y, 12%), var(--wash, transparent) 0%, transparent 70%) fixed,
+    radial-gradient(ellipse 60% 50% at calc(100% - var(--wash-x, 18%)) calc(100% - var(--wash-y, 12%)), var(--wash, transparent) 0%, transparent 75%) fixed,
+    var(--bg-live, var(--bg));
   color: var(--fg);
   font-family: var(--sans);
   font-variation-settings: var(--casual);

@@ -31,7 +31,7 @@ const links = (ls: Link[]) =>
     .join('');
 
 /** A very dark background with a hint of the project's colour. */
-function tint(hex: string, amount = 0.11) {
+function tint(hex: string, amount = 0.2) {
   const n = parseInt(hex.slice(1), 16);
   const mix = (c: number, base: number) => Math.round(base + (c - base) * amount);
   const [r, g, b] = [mix(n >> 16, 0x12), mix((n >> 8) & 255, 0x0f), mix(n & 255, 0x0d)];
@@ -67,12 +67,16 @@ export function buildPage(root: HTMLElement) {
      <nav class="start"><span>start here</span><a href="#about">about me</a><a href="#work">the work</a><a href="#hi">say hi</a><a href="#resume">one-page résumé</a></nav>`,
   );
   hero.id = 'top';
-  hero.dataset.bg = '#15120f';
+  hero.dataset.bg = '#17120f';
+  hero.dataset.pattern = 'hero';
+  hero.dataset.accent = '#f6e7d7';
 
   // ── work ─────────────────────────────────────────────────────────────────────
   const work = el('section', 'work');
   work.id = 'work';
   work.dataset.bg = '#15120f';
+  work.dataset.pattern = 'hero';
+  work.dataset.accent = '#f6e7d7';
   work.append(el('h2', 'type type--section', 'things i’ve built'));
 
   // Projects sit in a grid (sticky particle figure + scrolling stories). A project
@@ -119,6 +123,8 @@ export function buildPage(root: HTMLElement) {
     );
     art.id = p.id;
     art.dataset.bg = tint(p.color);
+    art.dataset.pattern = p.id;
+    art.dataset.accent = p.color;
     art.style.setProperty('--accent', p.color);
     g.stories.append(art);
 
@@ -147,7 +153,8 @@ export function buildPage(root: HTMLElement) {
     nav.push({ id: p.id, title: p.title.toLowerCase(), color: p.color, el: art });
 
     if (s.embed) {
-      const live = buildEmbed({ id: `${p.id}-live`, title: p.title, ...s.embed, accent: p.color, bg: tint(p.color, 0.07) });
+      const live = buildEmbed({ id: `${p.id}-live`, title: p.title, ...s.embed, accent: p.color, bg: tint(p.color, 0.15) });
+      Object.assign(live.dataset, { pattern: p.id, accent: p.color });
       work.append(live);
       nav.push({ id: live.id, title: 'try it', color: p.color, el: live, sub: true });
       if (i < PROJECTS.length - 1) g = newGrid();
@@ -155,7 +162,8 @@ export function buildPage(root: HTMLElement) {
 
     const w = WALKTHROUGHS[p.id];
     if (w) {
-      const walk = buildWalkthrough(w, { id: `${p.id}-cycle`, accent: p.color, bg: tint(p.color, 0.08), url: 'collegeadmissionssimulator.com' });
+      const walk = buildWalkthrough(w, { id: `${p.id}-cycle`, accent: p.color, bg: tint(p.color, 0.15), url: 'collegeadmissionssimulator.com' });
+      Object.assign(walk.root.dataset, { pattern: p.id, accent: p.color });
       work.append(walk.root);
       walkthroughs.push(walk);
       nav.push({ id: walk.root.id, title: 'the whole cycle', color: p.color, el: walk.root, sub: true });
@@ -214,7 +222,9 @@ export function buildPage(root: HTMLElement) {
      </div>`,
   );
   about.id = 'about';
-  about.dataset.bg = '#1b1421';
+  about.dataset.bg = '#231830';
+  about.dataset.pattern = 'about';
+  about.dataset.accent = '#e2c4ff';
   // the photo tilts toward the cursor, with a soft light sweep that follows it
   const portrait = about.querySelector<HTMLElement>('.portrait')!;
   portrait.addEventListener('pointermove', (e) => {
@@ -240,7 +250,9 @@ export function buildPage(root: HTMLElement) {
      <div class="links">${links(PROFILE.links.filter((l) => !l.href.startsWith('mailto:')))}${resume}</div>`,
   );
   hi.id = 'hi';
-  hi.dataset.bg = '#1e150f';
+  hi.dataset.bg = '#2a1a10';
+  hi.dataset.pattern = 'hi';
+  hi.dataset.accent = '#ffcfa0';
 
   root.append(top, hero, about, work, hi);
 

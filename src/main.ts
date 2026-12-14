@@ -6,6 +6,7 @@ import { buildPage, type Step } from './page';
 import { buildProjectNav } from './projectNav';
 import { buildResume, isResumeMode } from './resume';
 import { ParticleTyper } from './particles/typer';
+import { Backdrop } from './particles/backdrop';
 import { galaxyShape } from './shapes/galaxy';
 import { imageShape } from './shapes/image';
 import { sortForMorph } from './shapes/util';
@@ -55,6 +56,8 @@ async function main() {
   const scene = new THREE.Scene();
   const camera = new THREE.OrthographicCamera(0, 1, 0, -1, -10, 10);
 
+  const backdrop = new Backdrop(matchMedia('(pointer: coarse)').matches ? 2500 : 4500);
+  scene.add(backdrop.points);
   const typer = new ParticleTyper(TYPER_COUNT);
   scene.add(typer.points);
   typer.onTake = (h) => h.classList.remove('solid');
@@ -76,6 +79,8 @@ async function main() {
     camera.bottom = -h;
     camera.updateProjectionMatrix();
     typer.uniforms.uView.value.set(w, h);
+    backdrop.uniforms.uView.value.set(w, h);
+    backdrop.uniforms.uPixelRatio.value = dpr;
     typer.uniforms.uPixelRatio.value = dpr;
     figure.uniforms.uPixelRatio.value = dpr;
     typer.invalidate();
@@ -165,6 +170,10 @@ async function main() {
   const root = document.documentElement;
   const bg = new THREE.Color(page.tinted[0].dataset.bg!);
   const bgTarget = new THREE.Color();
+  const wash = new THREE.Color('#f6e7d7');
+  const washTarget = new THREE.Color();
+  let washX = 18;
+  let washY = 12;
 
   function frame(ms: number) {
     now = ms / 1000;
@@ -177,14 +186,26 @@ async function main() {
     }
 
     // background: the tint of whatever section (or project) is at the middle of the screen
-    let tint = page.tinted[0].dataset.bg!;
-    for (const t of page.tinted) {
+    let cur = page.tinted[0];
+    let curIdx = 0;
+    page.tinted.forEach((t, i) => {
       const r = t.getBoundingClientRect();
-      if (r.top <= H / 2 && r.bottom >= H / 2) tint = t.dataset.bg!;
-    }
-    bgTarget.set(tint);
-    bg.lerp(bgTarget, 1 - Math.exp(-dt * 2.5));
+      if (r.top <= H / 2 && r.bottom >= H / 2) [cur, curIdx] = [t, i];
+    });
+    bgTarget.set(cur.dataset.bg!);
+    const kb = 1 - Math.exp(-dt * 2.5);
+    bg.lerp(bgTarget, kb);
     root.style.setProperty('--bg-live', `#${bg.getHexString()}`);
+    // a soft wash of the section's colour, drifting to the other side for each new section
+    washTarget.set(cur.dataset.accent ?? '#f6e7d7');
+    wash.lerp(washTarget, kb);
+    washX += ((curIdx % 2 ? 82 : 18) - washX) * kb;
+    washY += ((curIdx % 3) * 22 + 12 - washY) * kb;
+    root.style.setProperty('--wash', `rgba(${(wash.r * 255) | 0},${(wash.g * 255) | 0},${(wash.b * 255) | 0},0.16)`);
+    root.style.setProperty('--wash-x', `${washX.toFixed(1)}%`);
+    root.style.setProperty('--wash-y', `${washY.toFixed(1)}%`);
+    backdrop.set(cur.dataset.pattern, cur.dataset.accent);
+    backdrop.update(now, dt);
 
     // typing
     typer.focus(activeHeading(H));
