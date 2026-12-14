@@ -1,5 +1,6 @@
 import { envelopesShape } from './shapes/admissionsScenes';
 import { eyeShape, friendlyShape } from './shapes/eye';
+import { equityChart, equityOverlay } from './shapes/equityChart';
 import { ladderOverlay, ladderRun } from './shapes/ladderScenes';
 import { worldCupRun } from './shapes/worldcupScenes';
 import { accuracyBars, chartsOverlay, embeddingSpace, featureSpace } from './shapes/genres';
@@ -106,11 +107,15 @@ export const STORIES: Record<string, Story> = {
     pitch: 'A bot that trades Kalshi’s hourly bitcoin markets.',
     body: 'Every hour Kalshi lists about 180 contracts on where bitcoin will close, one per strike. The bot prices all of them from a volatility model, blends that with the market’s own prices using weights it learns from settled hours, and bets the whole ladder at once with fractional Kelly under hard risk limits.',
     points: [
-      { h: 'the model', p: 'Volatility from Coinbase minute data, robust to the jumps that wreck squared-return estimates. Probabilities come from a fat-tailed distribution fit on 15-minute moves, adjusted for the 60-second average Kalshi settles on.' },
+      { h: 'the model', p: 'Volatility from Coinbase minute data, robust to the jumps that wreck squared-return estimates. Probabilities come from a fat-tailed distribution whose shape is fit to how past contracts actually settled, adjusted for the 60-second average Kalshi settles on.' },
       { h: 'trusting the market', p: 'The model only gets weight it earns. It starts at 25% against the market’s 75% and is refit only on hours that have already settled, counting each hour once.' },
-      { h: 'the backtest', p: 'It replays real settled markets minute by minute with fees and a minute of latency. Over ten days in December it lost 18%: its fat-tailed model kept overpricing big drops, and the market priced those tails better. Fixing that is the next step.' },
+      { h: 'the backtest', p: 'It replays real settled markets minute by minute, with fees and a minute of latency. The first version lost 18% over ten days in December: the blend had learned a bias that amounted to betting the early-month downtrend would continue.' },
+      { h: 'the fix, tested once', p: 'I removed the bias, fit the tails to how contracts actually settled, and capped each hour at 2% of the bankroll. On two weeks of November data it had never seen, it made 20 small trades and finished up 0.95%. Its odds were no better than the market’s, so the honest takeaway is that it stopped losing, not that it found an edge.' },
     ],
-    figures: [{ kind: 'custom', sequence: (n, run) => ladderRun(n, run), overlay: ladderOverlay(), keepOrder: true, caption: '' }],
+    figures: [
+      { kind: 'custom', sequence: (n, run) => ladderRun(n, run), overlay: ladderOverlay(), keepOrder: true, caption: '' },
+      { kind: 'custom', make: (n) => equityChart(n), overlay: equityOverlay(), caption: '' },
+    ],
   },
   neural: {
     meta: 'in progress · 2026',
