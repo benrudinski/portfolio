@@ -22,7 +22,6 @@ export const PROFILE = {
   color: '#f6e7d7',
   bio: [
     'I study economics and data science at UChicago, with a minor in computational neuroscience.',
-    'Mostly I build simulations: college admissions, the World Cup, and now prediction markets and neural data.',
   ],
   links: [
     { label: 'GitHub', href: 'https://github.com/benrudinski' },

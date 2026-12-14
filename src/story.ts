@@ -73,7 +73,7 @@ export const STORIES: Record<string, Story> = {
     embed: { src: '/projects/routebuddy/index.html', label: 'routebuddy', url: '/projects/routebuddy' },
   },
   datascience: {
-    meta: 'DATA 231 · with Lucas Li · 2026',
+    meta: 'DATA 231 · 2026',
     pitch: 'Hand-built audio features vs. a CNN on spectrograms.',
     body: 'On 1,000 GTZAN clips across 10 genres, logistic regression and a random forest on 57 audio features reached 66.4% and 70.0% test accuracy. A ResNet18 fine-tuned on mel-spectrograms reached 78.1%, with the biggest gains on jazz (+25%), country, metal and blues. I built the data pipeline and the CNN.',
     points: [
