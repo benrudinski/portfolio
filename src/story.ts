@@ -3,6 +3,7 @@ import { eyeShape, friendlyShape } from './shapes/eye';
 import { equityChart, equityOverlay } from './shapes/equityChart';
 import { calibrationChart, calibrationOverlay, pipelineDiagram, pipelineOverlay } from './shapes/marketCharts';
 import { ladderOverlay, ladderRun } from './shapes/ladderScenes';
+import { brainOverlay, brainRun, decodeOverlay, decodeRun, trajectoryOverlay, trajectoryRun } from './shapes/neuralScenes';
 import { worldCupRun } from './shapes/worldcupScenes';
 import { accuracyBars, chartsOverlay, embeddingSpace, featureSpace } from './shapes/genres';
 
@@ -130,7 +131,11 @@ export const STORIES: Record<string, Story> = {
       { h: 'when and where', p: 'Slide the decoder along the trial to find when the choice becomes readable, then decode from one brain area at a time and drop neurons to see how accuracy grows with population size.' },
       { h: 'nonlinear, tested honestly', p: 'A small recurrent network that reads the whole time course, compared with the baselines on recording sessions it never saw during training. It has to beat logistic regression there to count.' },
     ],
-    figures: [{ kind: 'shape', caption: 'a spike raster, one row per neuron (simulated until the real data is in)' }],
+    figures: [
+      { kind: 'custom', sequence: (n) => brainRun(n), overlay: brainOverlay(), keepOrder: true, caption: '' },
+      { kind: 'custom', sequence: (n, run) => decodeRun(n, run), overlay: decodeOverlay(), keepOrder: true, caption: '' },
+      { kind: 'custom', sequence: (n, run) => trajectoryRun(n, run), overlay: trajectoryOverlay(), keepOrder: true, caption: '' },
+    ],
   },
 };
 
