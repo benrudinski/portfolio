@@ -108,7 +108,7 @@ export const STORIES: Record<string, Story> = {
     points: [
       { h: 'the model', p: 'Volatility from Coinbase minute data, robust to the jumps that wreck squared-return estimates. Probabilities come from a fat-tailed distribution fit on 15-minute moves, adjusted for the 60-second average Kalshi settles on.' },
       { h: 'trusting the market', p: 'The model only gets weight it earns. It starts at 25% against the market’s 75% and is refit only on hours that have already settled, counting each hour once.' },
-      { h: 'the backtest', p: 'It replays real settled markets minute by minute with fees and a minute of latency. Over recent weeks the market was hard to beat: the bot mostly sat out, which is what it should do when there is no edge.' },
+      { h: 'the backtest', p: 'It replays real settled markets minute by minute with fees and a minute of latency. Over ten days in December it lost 18%: its fat-tailed model kept overpricing big drops, and the market priced those tails better. Fixing that is the next step.' },
     ],
     figures: [{ kind: 'custom', sequence: (n, run) => ladderRun(n, run), overlay: ladderOverlay(), keepOrder: true, caption: '' }],
   },
