@@ -112,8 +112,8 @@ const FACTS: Record<string, Pick<Project, 'year' | 'role' | 'highlights'>> = {
   },
   neural: {
     year: '2026',
-    role: 'Building now',
-    highlights: ['Spike sorting → binned population activity', 'Linear & nonlinear decoders compared', 'Real raster plot replaces this one'],
+    role: 'Planned',
+    highlights: ['Public Neuropixels data: ~30,000 neurons across 42 brain regions in mice', 'Decode the upcoming choice from spikes, and find when and where it appears', 'Linear vs. recurrent decoders, tested on held-out sessions'],
   },
 };
 
@@ -255,13 +255,13 @@ y = minimize(lambda y: -q @ np.log1p(R.T @ y), y0,
   {
     id: 'neural',
     title: 'Neural Decoding',
-    tagline: 'Decoding behavior from neural recordings. In progress.',
+    tagline: 'Reading a mouse’s choice from its neurons before it moves. Planned.',
     status: 'in progress',
     color: '#d6bcff',
     tags: ['Python', 'neuroscience', 'ML'],
     description: [
-      'Predicts behavior from population spiking activity.',
-      'In progress.',
+      'Uses the public Steinmetz et al. (2019) Neuropixels recordings to decode which way a mouse will turn a wheel from the spiking of its neurons, and to map when and in which brain areas that choice becomes readable.',
+      'Planned: logistic and ridge baselines first, then a small recurrent network, all tested on recording sessions held out from training.',
     ],
     links: [],
     code: {
@@ -272,7 +272,7 @@ X = np.hstack([np.roll(X, lag, 0) for lag in range(LAGS)])
 decoder = RidgeCV(alphas=np.logspace(-2, 3, 12)).fit(X_tr, y_tr)
 r2 = decoder.score(X_te, y_te)`,
     },
-    chart: { title: 'Decoding R² vs. neurons (placeholder)', kind: 'line', values: [0.05, 0.18, 0.31, 0.42, 0.5, 0.56, 0.6, 0.62] },
+    chart: { title: '', kind: 'line', values: [] },
     shape: rasterShape,
   },
 ];

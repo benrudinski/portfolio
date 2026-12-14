@@ -121,11 +121,16 @@ export const STORIES: Record<string, Story> = {
     ],
   },
   neural: {
-    meta: 'in progress · 2026',
-    pitch: 'Predicting behavior from neural recordings.',
-    body: '[what it does]',
-    points: [],
-    figures: [{ kind: 'shape', caption: 'a spike raster, one row per neuron (placeholder data)' }],
+    meta: 'planned · 2026',
+    pitch: 'Reading a mouse’s choice from its neurons before it moves.',
+    body: 'In the Steinmetz et al. (2019) experiment, mice saw two contrast patches and turned a wheel toward the brighter one, while Neuropixels probes recorded about 30,000 neurons across 42 brain regions. The plan is to predict each choice from the spikes alone, then work out when it first becomes readable and which areas carry it. Nothing is built yet, so there are no results here.',
+    points: [
+      { h: 'the data', p: 'Load the 39 public sessions, line every trial up on stimulus onset, and count each neuron’s spikes in 50 ms bins. Each trial becomes a neurons × time matrix with a label: left, right or no turn.' },
+      { h: 'baselines', p: 'Logistic regression on spike counts from before the movement, cross-validated by trial. Shuffled labels set the chance level, so any accuracy above it means something.' },
+      { h: 'when and where', p: 'Slide the decoder along the trial to find when the choice becomes readable, then decode from one brain area at a time and drop neurons to see how accuracy grows with population size.' },
+      { h: 'nonlinear, tested honestly', p: 'A small recurrent network that reads the whole time course, compared with the baselines on recording sessions it never saw during training. It has to beat logistic regression there to count.' },
+    ],
+    figures: [{ kind: 'shape', caption: 'a spike raster, one row per neuron (simulated until the real data is in)' }],
   },
 };
 
