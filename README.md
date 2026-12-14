@@ -24,3 +24,4 @@ Add `#resume` to the URL for a plain one-page résumé.
 - [RouteBuddy](https://github.com/benrudinski/routebuddy)
 - [ELBURR](https://github.com/benrudinski/elburr)
 - [WorldCupSim](https://github.com/benrudinski/worldcupsim)
+- [Prediction market bot](https://github.com/benrudinski/predmarket-bot)

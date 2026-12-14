@@ -1,5 +1,6 @@
 import { envelopesShape } from './shapes/admissionsScenes';
 import { eyeShape, friendlyShape } from './shapes/eye';
+import { ladderOverlay, ladderRun } from './shapes/ladderScenes';
 import { worldCupRun } from './shapes/worldcupScenes';
 import { accuracyBars, chartsOverlay, embeddingSpace, featureSpace } from './shapes/genres';
 
@@ -101,11 +102,15 @@ export const STORIES: Record<string, Story> = {
     embed: { src: '/projects/elburr/index.html', label: 'synapse os', url: '/projects/elburr' },
   },
   market: {
-    meta: 'in progress · 2026',
-    pitch: 'A bot that trades prediction markets.',
-    body: 'It compares its own probability for an event to the market price and bets when they disagree, sized with fractional Kelly.',
-    points: [],
-    figures: [{ kind: 'shape', caption: 'a price chart (placeholder data)' }],
+    meta: 'python · 2026',
+    pitch: 'A bot that trades Kalshi’s hourly bitcoin markets.',
+    body: 'Every hour Kalshi lists about 180 contracts on where bitcoin will close, one per strike. The bot prices all of them from a volatility model, blends that with the market’s own prices using weights it learns from settled hours, and bets the whole ladder at once with fractional Kelly under hard risk limits.',
+    points: [
+      { h: 'the model', p: 'Volatility from Coinbase minute data, robust to the jumps that wreck squared-return estimates. Probabilities come from a fat-tailed distribution fit on 15-minute moves, adjusted for the 60-second average Kalshi settles on.' },
+      { h: 'trusting the market', p: 'The model only gets weight it earns. It starts at 25% against the market’s 75% and is refit only on hours that have already settled, counting each hour once.' },
+      { h: 'the backtest', p: 'It replays real settled markets minute by minute with fees and a minute of latency. Over recent weeks the market was hard to beat: the bot mostly sat out, which is what it should do when there is no edge.' },
+    ],
+    figures: [{ kind: 'custom', sequence: (n, run) => ladderRun(n, run), overlay: ladderOverlay(), keepOrder: true, caption: '' }],
   },
   neural: {
     meta: 'in progress · 2026',

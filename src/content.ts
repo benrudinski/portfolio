@@ -107,8 +107,8 @@ const FACTS: Record<string, Pick<Project, 'year' | 'role' | 'highlights'>> = {
   },
   market: {
     year: '2026',
-    role: 'Building now',
-    highlights: ['Probability model vs. live market price', 'Fractional-Kelly position sizing', 'Backtest → paper trading → live'],
+    role: 'Solo',
+    highlights: ['Prices Kalshi’s hourly bitcoin ladder from a fat-tailed volatility model', 'Learns how far to trust the model vs. the market from settled hours', 'Joint Kelly sizing, risk limits, minute-level backtester on real markets'],
   },
   neural: {
     year: '2026',
@@ -229,24 +229,25 @@ print(f"R² = {model.score(X_test, y_test):.3f}")`,
   {
     id: 'market',
     title: 'Prediction Market Bot',
-    tagline: 'A bot that trades prediction markets. In progress.',
-    status: 'in progress',
+    tagline: 'A bot that trades Kalshi’s hourly bitcoin markets.',
+    status: 'shipped',
     color: '#ffe08a',
-    tags: ['Python', 'probability', 'trading'],
+    tags: ['Python', 'NumPy/SciPy', 'Kelly', 'Backtesting'],
     description: [
-      'Models event probabilities and trades the gap between its estimate and the market price.',
-      'In progress.',
+      'Prices every strike in Kalshi’s hourly bitcoin ladder from a fat-tailed volatility model, blends it with the market using weights learned from settled hours, and sizes the whole ladder at once with fractional Kelly.',
+      'Comes with a minute-by-minute backtester on real settled markets, a paper trader, and hard risk limits.',
     ],
-    links: [],
+    links: [{ label: 'Code', href: 'https://github.com/benrudinski/predmarket-bot' }],
     code: {
-      file: 'strategy.py',
-      source: `def size_position(p_model, p_market, bankroll, kelly_frac=0.25):
-    edge = p_model - p_market
-    if abs(edge) < MIN_EDGE:
-        return 0
-    # fractional Kelly for a binary contract
-    f = edge / (1 - p_market) if edge > 0 else edge / p_market
-    return kelly_frac * f * bankroll`,
+      file: 'kelly.py',
+      source: `# every strike settles on the same number, so size them together:
+# maximize expected log wealth over the states the price can land in
+q = np.diff(-np.r_[1.0, p_above, 0.0])          # P(settle between strikes)
+R = payoff_per_state / cost[:, None] - 1.0        # return per $ staked
+y = minimize(lambda y: -q @ np.log1p(R.T @ y), y0,
+             bounds=[(0, cap)] * len(legs),
+             constraints=[{"type": "ineq", "fun": lambda y: budget - y.sum()}],
+             method="SLSQP").x * kelly_frac`,
     },
     chart: { title: 'Equity curve (placeholder)', kind: 'line', values: [100, 101, 99, 103, 104, 102, 107, 109, 108, 112, 115, 114, 118] },
     shape: marketShape,
