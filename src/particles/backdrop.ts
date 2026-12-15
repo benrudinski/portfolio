@@ -19,6 +19,9 @@ uniform float uTime;
 uniform float uScroll;
 uniform float uPixelRatio;
 uniform float uW[${NP}];
+uniform vec4 uClear;      // the figure's box: centre x, centre y (px from top-left), half width, half height
+uniform float uClearAmt;  // how visible the figure is (0..1)
+uniform vec4 uClear2;     // the heading being typed, same layout (zero size = none)
 varying float vBright;
 
 const float TAU = 6.2831853;
@@ -127,8 +130,14 @@ void main() {
   }
   q /= max(wsum, 1e-4);
   b /= max(wsum, 1e-4);
-  vBright = b;
   vec2 px = vec2(uView.x * 0.5 + q.x * uView.y * 0.5, -(uView.y * 0.5 - q.y * uView.y * 0.5));
+  // stay out of the way of the particle figure: dim almost to nothing inside its box,
+  // fading back in over a margin around it
+  vec2 dd = abs(vec2(px.x, -px.y) - uClear.xy) / max(uClear.zw, vec2(1.0));
+  float inBox = 1.0 - smoothstep(0.9, 1.35, max(dd.x, dd.y));
+  vec2 d2 = abs(vec2(px.x, -px.y) - uClear2.xy) / max(uClear2.zw, vec2(1.0));
+  float inHead = uClear2.z > 0.0 ? 1.0 - smoothstep(1.0, 1.6, max(d2.x, d2.y)) : 0.0;
+  vBright = b * (1.0 - 0.92 * max(uClearAmt * inBox, inHead));
   gl_Position = projectionMatrix * modelViewMatrix * vec4(px, -1.0, 1.0);
   gl_PointSize = (2.4 + 2.0 * seed.z) * uPixelRatio;
 }
@@ -156,7 +165,10 @@ export class Backdrop {
     uPixelRatio: { value: 1 },
     uW: { value: new Array(NP).fill(0).map((_, i) => (i === 0 ? 1 : 0)) },
     uColor: { value: new THREE.Color('#f6e7d7') },
-    uAlpha: { value: 2.5 },
+    uAlpha: { value: 2.0 },
+    uClear: { value: new THREE.Vector4(0, 0, 0, 0) },
+    uClearAmt: { value: 0 },
+    uClear2: { value: new THREE.Vector4(0, 0, 0, 0) },
   };
   private target = 0;
   private colorTarget = new THREE.Color('#f6e7d7');

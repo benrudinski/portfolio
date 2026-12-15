@@ -208,7 +208,11 @@ async function main() {
     backdrop.update(now, dt);
 
     // typing
-    typer.focus(activeHeading(H));
+    const head = activeHeading(H);
+    typer.focus(head);
+    const hr = head?.getBoundingClientRect();
+    if (hr) backdrop.uniforms.uClear2.value.set(hr.left + hr.width / 2, hr.top + hr.height / 2, hr.width / 2 + 20, hr.height / 2 + 12);
+    else backdrop.uniforms.uClear2.value.set(0, 0, 0, 0);
     typer.update(now, dt, window.scrollY);
 
     // figure
@@ -228,6 +232,10 @@ async function main() {
     }
     alpha += ((a >= 0 ? 1 : 0) - alpha) * (1 - Math.exp(-dt * 4));
     const to = slotCentre(page.steps[shownStep].slot);
+    // keep the background pattern out of the figure's area
+    const sr = page.steps[shownStep].slot.getBoundingClientRect();
+    backdrop.uniforms.uClear.value.set(sr.left + sr.width / 2, sr.top + sr.height / 2, sr.width / 2, sr.height / 2);
+    backdrop.uniforms.uClearAmt.value = alpha;
     const k = ease(Math.min(1, (now - slotT0) / 1.1));
     const from = k < 1 ? slotCentre(fromSlot) : to;
     const fu = figure.uniforms;
