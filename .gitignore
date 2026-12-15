@@ -5,5 +5,3 @@ dist
 .env*
 .claude/settings.local.json
 
-# résumé PDF has personal contact details: keep it local
-public/resume.pdf
