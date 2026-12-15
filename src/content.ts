@@ -32,7 +32,7 @@ export const PROFILE = {
   resume: {
     pdf: '/resume.pdf' as string | null,
     education: [
-      { title: 'University of Chicago', role: 'B.S. Economics & Data Science', when: 'now', detail: 'B.S. Economics and Data Science, minor in Computational Neuroscience. GPA 3.97.' },
+      { title: 'University of Chicago', role: 'B.S. Economics & Data Science, GPA 3.97', when: 'now', detail: 'B.S. Economics and Data Science, minor in Computational Neuroscience. GPA 3.97.' },
       { title: 'Stuyvesant High School', role: 'National Merit Commended Scholar', when: '2025', detail: 'National Merit Commended Scholar, 2025.' },
     ],
     experience: [
@@ -50,7 +50,7 @@ export const PROFILE = {
         detail: 'Built clinical apps for Meta AI glasses and Apple Vision Pro in SwiftUI, including live camera features.',
       },
       {
-        title: 'Mount Sinai',
+        title: 'Mount Sinai, Windreich Dept. of AI',
         role: 'Software Developer Intern',
         when: '2024',
         detail: 'Built a retina-scanning app for Android and iOS in Kotlin, and organized 10,000+ retina images for an ML model.',
@@ -124,7 +124,7 @@ const projects: Omit<Project, 'pos' | 'year' | 'role' | 'highlights'>[] = [
     tagline: 'Simulates college admissions decisions. 22,000+ accounts.',
     status: 'shipped',
     color: '#a8d4ff',
-    tags: ['Python', 'simulation', '22k+ accounts'],
+    tags: ['Python'],
     description: [
       'A web app that simulates getting into college. Quick Sim gives you an instant result. Advanced Sim takes your GPA, test scores, activities, essays, recommendations, course rigor and background, and simulates decisions at 40 colleges.',
       'A statistics page keeps track of every acceptance, rejection, deferral and waitlist you get, school by school.',
@@ -145,7 +145,7 @@ const projects: Omit<Project, 'pos' | 'year' | 'role' | 'highlights'>[] = [
     tagline: 'Every World Cup from 2026 to 2058, played out match by match.',
     status: 'shipped',
     color: '#b4f0c8',
-    tags: ['JavaScript', 'Poisson', 'Simulation'],
+    tags: ['JavaScript'],
     description: [
       'Simulates the whole tournament, from qualifying to the final, with goals, cards, injuries and shootouts.',
     ],
@@ -170,7 +170,7 @@ const projects: Omit<Project, 'pos' | 'year' | 'role' | 'highlights'>[] = [
     tagline: 'A walking-route planner for exploring a city on foot.',
     status: 'shipped',
     color: '#ffcfa0',
-    tags: ['JavaScript', 'Leaflet', 'OpenStreetMap'],
+    tags: ['JavaScript'],
     description: ['A walking-route planner built on OpenStreetMap.'],
     links: [{ label: 'Open the app', href: '/projects/routebuddy/index.html' }, { label: 'Code', href: 'https://github.com/benrudinski/routebuddy' }],
     code: {
@@ -199,7 +199,7 @@ const projects: Omit<Project, 'pos' | 'year' | 'role' | 'highlights'>[] = [
     tagline: 'Hand-built audio features vs. a CNN on spectrograms.',
     status: 'shipped',
     color: '#ffb3c6',
-    tags: ['Python', 'PyTorch', 'scikit-learn'],
+    tags: ['Python'],
     description: ['Music genre classification on GTZAN: 57 hand-engineered audio features against a ResNet18 on mel-spectrograms.'],
     links: [{ label: 'Notebook', href: '' }],
     code: {
@@ -220,7 +220,7 @@ print(f"R² = {model.score(X_test, y_test):.3f}")`,
     tagline: 'A horror game inside a fake operating system.',
     status: 'shipped',
     color: '#ff8f8f',
-    tags: ['JavaScript', 'game'],
+    tags: ['JavaScript'],
     description: ['A horror game that runs inside a fake operating system.'],
     links: [{ label: 'Play', href: '/projects/elburr/index.html' }, { label: 'Code', href: 'https://github.com/benrudinski/elburr' }],
     chart: { title: '', kind: 'bars', values: [1] },
@@ -232,7 +232,7 @@ print(f"R² = {model.score(X_test, y_test):.3f}")`,
     tagline: 'A bot that trades Kalshi’s hourly bitcoin markets.',
     status: 'shipped',
     color: '#ffe08a',
-    tags: ['Python', 'NumPy/SciPy', 'Kelly', 'Backtesting'],
+    tags: ['Python'],
     description: [
       'Prices every strike in Kalshi’s hourly bitcoin ladder from a fat-tailed volatility model, blends it with the market using weights learned from settled hours, and sizes the whole ladder at once with fractional Kelly.',
       'Comes with a minute-by-minute backtester on real settled markets, a paper trader, and hard risk limits.',
@@ -258,7 +258,7 @@ y = minimize(lambda y: -q @ np.log1p(R.T @ y), y0,
     tagline: 'Reading a mouse’s choice from its neurons before it moves. Planned.',
     status: 'in progress',
     color: '#d6bcff',
-    tags: ['Python', 'neuroscience', 'ML'],
+    tags: ['Python'],
     description: [
       'Uses the public Steinmetz et al. (2019) Neuropixels recordings to decode which way a mouse will turn a wheel from the spiking of its neurons, and to map when and in which brain areas that choice becomes readable.',
       'Planned: logistic and ridge baselines first, then a small recurrent network, all tested on recording sessions held out from training.',

@@ -33,7 +33,10 @@ export interface FigureStep {
 }
 
 export interface Story {
+  /** the programming language, shown as the project's only tag */
   meta: string;
+  /** shown on the résumé */
+  year?: string;
   pitch: string;
   body: string;
   points: { h: string; p: string }[];
@@ -44,7 +47,8 @@ export interface Story {
 
 export const STORIES: Record<string, Story> = {
   admissions: {
-    meta: 'live · 2024–25',
+    meta: 'python',
+    year: '2024–25',
     pitch: '22,000+ accounts, 100,000+ simulated applications.',
     body: 'Enter your stats and a list of schools, and it simulates the admissions cycle across 40 colleges. Written in Python.',
     points: [],
@@ -57,7 +61,8 @@ export const STORIES: Record<string, Story> = {
     ],
   },
   worldcup: {
-    meta: 'javascript · 2026',
+    meta: 'javascript',
+    year: '2026',
     pitch: 'Every World Cup from 2026 to 2058, played out match by match.',
     body: 'It runs the whole tournament: qualifying in every confederation, the draw, twelve groups, the knockout bracket and the golden boot race. Each match is simulated from the squads, with goals, cards, injuries and shootouts, and you can watch any of them replayed on a 2D pitch.',
     points: [
@@ -69,7 +74,7 @@ export const STORIES: Record<string, Story> = {
     embed: { src: '/projects/worldcup/index.html', label: 'world cup 2026', url: '/projects/worldcup' },
   },
   routebuddy: {
-    meta: 'javascript · leaflet · openstreetmap',
+    meta: 'javascript',
     pitch: 'A walking-route planner for exploring a city on foot.',
     body: 'Draw a route and it snaps to footpaths, then breaks the walk into segments with pace, elevation and an arrival time. Add checkpoints with safety ratings, viewpoints that pull a Wikipedia summary, and neighborhoods you draw yourself. Start a walk to share your live location, or play the route back in tour mode, which reads each stop aloud.',
     points: [],
@@ -77,7 +82,8 @@ export const STORIES: Record<string, Story> = {
     embed: { src: '/projects/routebuddy/index.html', label: 'routebuddy', url: '/projects/routebuddy' },
   },
   datascience: {
-    meta: 'DATA 231 · 2026',
+    meta: 'python',
+    year: '2026',
     pitch: 'Hand-built audio features vs. a CNN on spectrograms.',
     body: 'On 1,000 GTZAN clips across 10 genres, logistic regression and a random forest on 57 audio features reached 66.4% and 70.0% test accuracy. A ResNet18 fine-tuned on mel-spectrograms reached 78.1%, with the biggest gains on jazz (+25%), country, metal and blues. I built the data pipeline and the CNN.',
     points: [
@@ -93,7 +99,7 @@ export const STORIES: Record<string, Story> = {
     ],
   },
   elburr: {
-    meta: 'javascript · single html file',
+    meta: 'javascript',
     pitch: 'A horror game inside a fake operating system.',
     body: 'You log in to Synapse Corp’s intranet as an operator of ELBURR, an experimental AI. Through a terminal, a chat relay and the company wiki, you run routine tests while ELBURR starts learning your name, rewriting its own containment config and reaching for the network.',
     points: [],
@@ -105,7 +111,8 @@ export const STORIES: Record<string, Story> = {
     embed: { src: '/projects/elburr/index.html', label: 'synapse os', url: '/projects/elburr' },
   },
   market: {
-    meta: 'python · 2026',
+    meta: 'python',
+    year: '2026',
     pitch: 'A bot that trades Kalshi’s hourly bitcoin markets.',
     body: 'Every hour Kalshi lists about 180 contracts on where bitcoin will close, one per strike. The bot prices all of them from a volatility model, blends that with the market’s own prices using weights it learns from settled hours, and bets the whole ladder at once with fractional Kelly under hard risk limits.',
     points: [
@@ -122,7 +129,8 @@ export const STORIES: Record<string, Story> = {
     ],
   },
   neural: {
-    meta: 'planned · 2026',
+    meta: 'python',
+    year: '2026',
     pitch: 'Reading a mouse’s choice from its neurons before it moves.',
     body: 'In the Steinmetz et al. (2019) experiment, mice saw two contrast patches and turned a wheel toward the brighter one, while Neuropixels probes recorded about 30,000 neurons across 42 brain regions. The plan is to predict each choice from the spikes alone, then work out when it first becomes readable and which areas carry it. Nothing is built yet, so there are no results here.',
     points: [

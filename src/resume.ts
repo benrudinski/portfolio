@@ -58,7 +58,7 @@ export function buildResume(): HTMLElement {
         ${projects
           .map(({ p, s }) => {
             const link = p.links.find((l) => l.href);
-            const year = real(s.meta) ? ((s.meta.match(/\d{4}(–\d{2,4})?/) ?? [''])[0] as string) : '';
+            const year = s.year ?? '';
             const text = [real(s.pitch) ? s.pitch : '', real(s.body) ? s.body : ''].filter(Boolean).join(' ');
             return entry(
               esc(p.title),
