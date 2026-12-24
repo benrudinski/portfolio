@@ -38,7 +38,7 @@ export function buildResume(): HTMLElement {
     <header>
       <div>
         <h1>${titleCase(PROFILE.name)}</h1>
-        <p class="sub">Economics &amp; Data Science, University of Chicago</p>
+        <p class="sub">Computer Science &amp; Data Science, University of Chicago</p>
       </div>
       <p class="contact">${links
         .map((l) => `<a href="${l.href}">${l.href.startsWith('mailto:') ? esc(PROFILE.email) : esc(l.href.replace(/^https?:\/\/(www\.)?/, ''))}</a>`)

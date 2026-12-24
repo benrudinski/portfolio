@@ -114,12 +114,13 @@ export const STORIES: Record<string, Story> = {
     meta: 'python',
     year: '2026',
     pitch: 'A bot that trades Kalshi’s hourly bitcoin markets.',
-    body: 'Every hour Kalshi lists about 180 contracts on where bitcoin will close, one per strike. The bot prices all of them from a volatility model, blends that with the market’s own prices using weights it learns from settled hours, and bets the whole ladder at once with fractional Kelly under hard risk limits.',
+    body: 'Every hour Kalshi lists about 180 contracts on where bitcoin will close, one per strike. The bot prices all of them from a volatility model, blends that with the market’s own prices using weights it learns from settled hours, and bets the whole ladder at once with fractional Kelly under hard risk limits. It only bets once its odds have beaten the market’s on hours it hasn’t seen.',
     points: [
       { h: 'the model', p: 'Volatility from Coinbase minute data, robust to the jumps that wreck squared-return estimates. Probabilities come from a fat-tailed distribution whose shape is fit to how past contracts actually settled, adjusted for the 60-second average Kalshi settles on.' },
       { h: 'trusting the market', p: 'The model only gets weight it earns. It starts at 25% against the market’s 75% and is refit only on hours that have already settled, counting each hour once.' },
       { h: 'the backtest', p: 'It replays real settled markets minute by minute, with fees and a minute of latency. The first version lost 18% over ten days in December: the blend had learned a bias that amounted to betting the early-month downtrend would continue.' },
       { h: 'the fix, tested once', p: 'I removed the bias, fit the tails to how contracts actually settled, and capped each hour at 2% of the bankroll. On two weeks of November data it had never seen, it made 20 small trades and finished up 0.95%. Its odds were no better than the market’s, so the honest takeaway is that it stopped losing, not that it found an edge.' },
+      { h: 'cheaper fills, and a gate', p: 'Next I tried resting bids inside the spread instead of paying the 7% taker fee. On the same real data that lost about 19%, because a bid only filled when the price was moving through it. What stayed is a gate: the bot now bets only once its odds have beaten the market’s on hours it wasn’t fit on, at 90% confidence. On real data the gate never opened, so the bot prices, learns and waits.' },
     ],
     figures: [
       { kind: 'custom', make: (n) => pipelineDiagram(n), overlay: pipelineOverlay(), caption: '' },

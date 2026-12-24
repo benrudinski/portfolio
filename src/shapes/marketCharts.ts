@@ -41,7 +41,7 @@ const BOXES = [
   { x: 3.3, y: 0.2, t: 'probability', s: 'fat tails, fit to outcomes', c: '#f3ebe0' },
   { x: -3.3, y: 0.2, t: 'blend with market', s: 'weights learned per hour', c: '#ffe08a' },
   { x: -3.3, y: -2.2, t: 'ladder Kelly', s: 'all strikes sized at once', c: '#f3ebe0' },
-  { x: 3.3, y: -2.2, t: 'risk → orders', s: '2% per hour, kill switch', c: '#9be7a8' },
+  { x: 3.3, y: -2.2, t: 'risk → orders', s: 'edge gate, 2% per hour', c: '#9be7a8' },
 ];
 const BW = 5.4;
 const BH = 1.55;

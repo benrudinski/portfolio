@@ -18,10 +18,10 @@ export interface Link {
 export const PROFILE = {
   name: 'ben rudinski',
   initials: 'BR',
-  intro: 'economics & data science at uchicago · director of technology at youphoria',
+  intro: 'computer science & data science at uchicago · director of technology at youphoria',
   color: '#f6e7d7',
   bio: [
-    'I study economics and data science at UChicago, with a minor in computational neuroscience.',
+    'I study computer science and data science at UChicago, with a minor in computational neuroscience.',
   ],
   links: [
     { label: 'GitHub', href: 'https://github.com/benrudinski' },
@@ -32,7 +32,7 @@ export const PROFILE = {
   resume: {
     pdf: '/resume.pdf' as string | null,
     education: [
-      { title: 'University of Chicago', role: 'B.S. Economics & Data Science, GPA 3.97', when: 'now', detail: 'B.S. Economics and Data Science, minor in Computational Neuroscience. GPA 3.97.' },
+      { title: 'University of Chicago', role: 'B.S. Computer Science & Data Science, GPA 3.97', when: 'now', detail: 'B.S. Computer Science and Data Science, minor in Computational Neuroscience. GPA 3.97.' },
       { title: 'Stuyvesant High School', role: 'National Merit Commended Scholar', when: '2025', detail: 'National Merit Commended Scholar, 2025.' },
     ],
     experience: [
@@ -108,7 +108,7 @@ const FACTS: Record<string, Pick<Project, 'year' | 'role' | 'highlights'>> = {
   market: {
     year: '2026',
     role: 'Solo',
-    highlights: ['Prices Kalshi’s hourly bitcoin ladder from a fat-tailed volatility model', 'Learns how far to trust the model vs. the market from settled hours', 'Joint Kelly sizing, risk limits, minute-level backtester on real markets'],
+    highlights: ['Prices Kalshi’s hourly bitcoin ladder from a fat-tailed volatility model', 'Learns how far to trust the model vs. the market from settled hours', 'Joint Kelly sizing, risk limits, minute-level backtester on real markets', 'Won’t bet until it beats the market on hours it hasn’t seen'],
   },
   neural: {
     year: '2026',
@@ -236,6 +236,7 @@ print(f"R² = {model.score(X_test, y_test):.3f}")`,
     description: [
       'Prices every strike in Kalshi’s hourly bitcoin ladder from a fat-tailed volatility model, blends it with the market using weights learned from settled hours, and sizes the whole ladder at once with fractional Kelly.',
       'Comes with a minute-by-minute backtester on real settled markets, a paper trader, and hard risk limits.',
+      'An edge gate keeps it out of the market until its odds have beaten the market’s on hours it wasn’t fit on. On real data the gate never opened, which is the honest answer for this market.',
     ],
     links: [{ label: 'Code', href: 'https://github.com/benrudinski/predmarket-bot' }],
     code: {
